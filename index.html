@@ -40,17 +40,55 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hide{display:none!important}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:"Sansita Swashed",serif;font-weight:800;font-size:clamp(34px,7vw,64px);color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .35s}
 #loading{font-size:15px;margin-top:14px;opacity:.85}
-@media (max-width:640px){#bar{top:auto;bottom:26px;width:62vw}#mute{bottom:auto;top:84px}.chip{padding:6px 12px;font-size:12px}.chip b{font-size:22px}.card p{font-size:15px}.stats b{font-size:26px}}
+.col{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.col.right{align-items:flex-end}
+#lives{font-size:22px;letter-spacing:2px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+#mult{font-weight:800;color:#FF7A45;margin-left:4px}
+#power{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:16px;background:rgba(255,122,69,.35);border:1px solid rgba(255,220,200,.6);backdrop-filter:blur(10px);font-weight:700;font-size:14px}
+#power i{display:block;width:60px;height:6px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}#power u{display:block;height:100%;background:#fff;width:100%}
+.legend{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px;font-size:12px;line-height:1.25}
+.screen{overflow-y:auto;align-items:flex-start}.screen .card{margin:auto}
+#pts{display:block;font-size:12px;font-weight:700;opacity:.85;margin-top:2px}
+#bar .ghost{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:18px;opacity:.8;transition:left .2s linear}
+.challenge{margin:14px 0 4px;padding:12px 14px;border-radius:18px;background:rgba(255,122,69,.22);border:1px solid rgba(255,200,170,.55);font-weight:700;font-size:15px}
+.record{display:inline-block;margin:6px 0 0;padding:5px 14px;border-radius:999px;background:#FFD34D;color:#12303a;font-weight:800;font-size:14px}
+.pb{font-size:14px;opacity:.9;margin-top:6px}
+.box{margin-top:18px;padding:16px;border-radius:22px;background:rgba(6,40,50,.35);border:1px solid rgba(255,255,255,.3);text-align:center}
+.box .lbl{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.code{font-family:"Sansita Swashed",serif;font-size:38px;font-weight:800;color:#FFD9A0;letter-spacing:.06em;margin:4px 0;border:2px dashed rgba(255,217,160,.6);border-radius:16px;padding:4px 10px;display:inline-block}
+.box p{font-size:15px!important;margin:6px 0!important}
+.box .row{margin-top:12px!important}
+#subf{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#subf input,#pname{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font:600 16px Quicksand,sans-serif;min-width:0;flex:1 1 200px;max-width:280px;-webkit-user-select:text;user-select:text}
+#subf input::placeholder,#pname::placeholder{color:rgba(255,255,255,.65)}
+details.brands{margin-top:14px;text-align:left}
+details.brands summary{cursor:pointer;font-weight:800;text-align:center;list-style:none}
+details.brands summary::-webkit-details-marker{display:none}
+details.brands ul{margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
+.lb{list-style:none;margin:10px 0 0;padding:0;text-align:left;font-size:15px}
+.lb li{display:flex;gap:10px;align-items:center;padding:7px 12px;border-radius:12px}
+.lb li:nth-child(odd){background:rgba(255,255,255,.07)}
+.lb li.me{background:rgba(255,122,69,.3);font-weight:800}
+.lb .r{width:22px;font-weight:800;opacity:.8}.lb .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .c{opacity:.7;font-size:13px}.lb .s{font-weight:800;color:#FFD9A0}
+.chk{display:flex;gap:8px;justify-content:center;align-items:center;font-size:14px;margin-top:10px;cursor:pointer}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.badges div{padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);font-size:11px;line-height:1.2;opacity:.4}
+.badges div.on{opacity:1;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}
+.badges div.new{background:rgba(255,211,77,.3);border-color:#FFD34D;opacity:1}
+.badges b{display:block;font-size:24px;margin-bottom:2px}
+.card a.inl{color:#FFD9A0;font-weight:800}
+.legend div{padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}.legend b{display:block;font-size:22px}
+.stars{font-size:44px;letter-spacing:6px;margin:4px 0 2px}
+@media (max-width:640px){#bar{top:auto;bottom:26px;width:62vw}#mute{bottom:auto;top:auto;bottom:64px;right:12px}.chip{padding:6px 12px;font-size:12px}.chip b{font-size:22px}.card p{font-size:15px}.stats b{font-size:26px}}
 .tapL,.tapR{position:fixed;bottom:0;width:50%;height:38%;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud" class="hide">
-  <div class="chip" id="gifts">Gifts<b>0</b></div>
-  <div class="chip" id="clock">Midnight in<b>01:30</b></div>
+  <div class="col"><div class="chip" id="gifts">Gifts <span id="mult">×1</span><b>0</b><span id="pts">0 pts</span></div><div id="lives">❤️❤️❤️</div></div>
+  <div class="col right"><div class="chip" id="clock">Midnight in<b>01:30</b></div><div id="power" class="hide"><span id="pIcon"></span><span id="pName"></span><i><u id="pBar"></u></i></div></div>
 </div>
-<div id="bar" class="hide"><i></i><span class="car">🚗</span><span class="home">🏠</span><div class="lbl" id="street">Street 1 · Daylight</div></div>
+<div id="bar" class="hide"><i></i><span class="ghost hide" id="ghost">👻</span><span class="car">🚗</span><span class="home">🏠</span><div class="lbl" id="street">Street 1 · Daylight</div></div>
 <button id="mute" class="glass hide" aria-label="Sound on or off">🔊</button>
 <div id="toast"></div>
 
@@ -58,23 +96,74 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="card">
     <h1>Goat Car <span>Home by Midnight</span></h1>
     <p>Drive the tree home through the snowy town, grab the gifts, dodge the snowmen and reach the door before the clock strikes twelve.</p>
-    <div class="keys"><span>← → or A D</span><span>Swipe or tap left / right</span></div>
-    <div class="row"><button class="glass hot" id="play" disabled>Loading…</button></div>
+    <div class="keys"><span>← → steer · ↑ / Space jump</span><span>Swipe left / right · swipe up to jump</span></div>
+    <div class="legend"><div><b>🚀</b>Turbo</div><div><b>🧲</b>Magnet</div><div><b>🫧</b>Shield</div><div><b>⏰</b>+10 s</div><div><b>❤️</b>Extra life</div></div>
+    <p class="small">3 lives · gifts in a row raise the multiplier · golden gifts are worth ×5</p>
+    <div class="challenge hide" id="chal"></div>
+    <div class="pb hide" id="pbStart"></div>
+    <div class="row" style="margin-top:14px"><input id="pname" maxlength="16" placeholder="Nickname for the leaderboard (optional)"></div>
+    <label class="chk"><input type="checkbox" id="city"> Show my city next to my name</label>
+    <div class="row"><button class="glass hot" id="play" disabled>Loading…</button><button class="glass" id="daily" disabled>Daily run</button></div>
     <div id="loading">Loading the town</div>
   </div>
 </div>
 
 <div class="screen hide" id="end">
   <div class="card">
-    <h2 id="endTitle">Home in time!</h2>
+    <div class="stars" id="stars">★★★</div><h2 id="endTitle">Home in time!</h2>
     <p id="endText"></p>
     <div class="stats"><div>Gifts<b id="sGifts">0</b></div><div>Time<b id="sTime">0s</b></div><div>Score<b id="sScore">0</b></div></div>
+    <div id="rec" class="record hide">New personal record!</div>
+    <div class="pb" id="pbEnd"></div>
+    <div class="challenge hide" id="chalRes"></div>
     <div class="row">
       <button class="glass hot" id="again">Play again</button>
       <button class="glass" id="card">Save my card</button>
     </div>
-    <div class="row"><a class="glass" href="https://gt.agency" target="_blank" rel="noopener">Want a game like this for your brand?</a></div>
-    <p class="small">A playable piece of the Christmas Goat Car project by GT.Agency</p>
+
+    <div class="box">
+      <div class="lbl" id="lbTitle">Leaderboard</div>
+      <ol id="lb" class="lb"></ol>
+      <div class="row"><input id="pname2" maxlength="16" placeholder="Your nickname"><button class="glass hot" id="post">Put me on the board</button></div>
+      <p class="small" id="postNote"></p>
+    </div>
+
+    <div class="box">
+      <div class="lbl">Badges <span id="bcount"></span></div>
+      <div id="badges" class="badges"></div>
+    </div>
+
+    <div class="box">
+      <div class="lbl">Challenge a friend</div>
+      <p>Send your run. Your friend races against your ghost 👻 and sees your time.</p>
+      <div class="row"><button class="glass hot" id="share">Send challenge</button></div>
+    </div>
+
+    <div class="box">
+      <div class="lbl">Your reward</div>
+      <div id="rewardOn"><div class="code" id="code">GOAT10</div><p id="rtext"></p>
+        <div class="row"><button class="glass" id="copy">Copy code</button><a class="glass hot" id="shop" href="https://gt.agency" target="_blank" rel="noopener">Use it in the shop</a></div></div>
+      <p id="rewardOff" class="hide">Earn at least one star to unlock a discount. More stars, bigger discount.</p>
+      <p class="small">Sample reward: in a brand's version this is its real code and shop link.</p>
+    </div>
+
+    <div class="box">
+      <div class="lbl">Free to play</div>
+      <p>A new street every week, holiday deals and early access to the 2027 season.</p>
+      <form id="subf"><input type="email" id="email" placeholder="your@email.com" required autocomplete="email"><button class="glass hot" type="submit">Subscribe</button></form>
+      <p id="subOk" class="hide">Thanks! You're on the list.</p>
+    </div>
+
+    <details class="brands box"><summary>Why brands give a game like this to their customers ▾</summary>
+      <ul>
+        <li><b>Leads:</b> players leave their email to get the next level or the reward.</li>
+        <li><b>Sales:</b> the discount code takes them straight to the shop, and every redeemed code is countable.</li>
+        <li><b>Free reach:</b> challenge links travel from friend to friend.</li>
+        <li><b>Time with the brand:</b> people replay to beat a record or raise their discount, with the brand on screen the whole time.</li>
+      </ul>
+      <div class="row"><a class="glass hot" href="https://gt.agency" target="_blank" rel="noopener">Order a game for your brand</a></div>
+    </details>
+    <p class="small">A playable piece of the Christmas Goat Car project by <a class="inl" href="https://gt.agency" target="_blank" rel="noopener">gt.agency</a></p>
   </div>
 </div>
 
@@ -140,6 +229,12 @@ const glowMats=[];
 
 // ---------- audio ----------
 const AC=new (window.AudioContext||window.webkitAudioContext)(); const master=AC.createGain(); master.connect(AC.destination);
+// iPhone: with the ring/silent switch on, Web Audio is muted unless the audio session is "playback"
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+const silentEl=(()=>{const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);const el=document.createElement('audio');el.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));el.loop=true;el.setAttribute('playsinline','');el.setAttribute('x-webkit-airplay','deny');el.preload='auto';return el})();
+function unlockAudio(){try{if(AC.state!=='running')AC.resume()}catch(e){} try{const p=silentEl.play();if(p)p.catch(()=>{})}catch(e){} try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}catch(e){}}
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
 let muted=false; const buf={};
 async function snd(n){try{const r=await fetch('audio/'+n+'.mp3');buf[n]=await AC.decodeAudioData(await r.arrayBuffer())}catch(e){}}
 function play(n,vol=1,rate=1){if(!buf[n])return null;const s=AC.createBufferSource();s.buffer=buf[n];s.playbackRate.value=rate;const g=AC.createGain();g.gain.value=vol;s.connect(g).connect(master);s.start();return s}
@@ -176,12 +271,37 @@ function spawnLamps(z){for(const side of [-1,1]){const l=A.lamp.clone(); l.scale
 
 // ---------- state ----------
 let state='load', lane=1, targetX=0, dist=0, t=0, gifts=0, speed=0, slow=0, spawnZ=0, decorZ=0, lampZ=0, phaseK=0, finishT=0, won=false, combo=0, shake=0, finale=null;
+let lives=3, points=0, mult=1, jumpT=0, power=null, powerT=0, powerDur=1, shieldOn=false, endReason='';
+const JUMP=.8;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R=Math.random, seed=0, mode='free', realT=0, stats={};
+const today=(()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()})();
+const todayLabel=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+// ---- settings you can fill in later (no account = feature stays off) ----
+const CFG={goatcounter:'', supabaseUrl:'', supabaseKey:''};
+function track(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'game/'+path,title:title||path,event:true})}catch(e){}}
+if(CFG.goatcounter){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter='https://'+CFG.goatcounter+'.goatcounter.com/count';document.head.appendChild(sc)}
+const BADGES=[['home','🏠','Home before midnight'],['perfect','💎','Home without losing a life'],['stomp','🥾','5 snowmen stomped in one run'],['smash','🚀','5 turbo smashes in one run'],['gold','🥇','3 golden gifts in one run'],['combo','🔥','30 gifts in a row'],['fast','⚡','Home in under 70 s'],['daily','📅','Finish a daily run']];
+let giftsSpawned=0, ghostT=0, ghostLabel='';
+const BRAND={site:'https://gt.agency',prefix:'GOAT',tiers:[0,5,10,15]};
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let challenge=null; try{const c=new URLSearchParams(location.search).get('c'); if(c){const o=JSON.parse(decodeURIComponent(escape(atob(c.replace(/-/g,'+').replace(/_/g,'/'))))); if(o&&o.s>=0&&o.t>0) challenge={n:String(o.n||'A friend').slice(0,16),s:Math.round(o.s),t:Math.round(o.t),w:!!o.w,sd:o.sd|0}}}catch(e){}
+function fmt(n){return n.toLocaleString('en-US')}
+function showIntro(){
+  const best=LS.get('goat_best');
+  if(challenge){$('chal').textContent=`🏁 ${challenge.n} challenges you on the same track: ${fmt(challenge.s)} points${challenge.w?` · home in ${challenge.t} s`:''}. Beat the ghost!`; $('chal').classList.remove('hide')}
+  const db=LS.get('goat_daily_'+today); $('daily').textContent=`Daily run · ${todayLabel}`;
+  if(best){$('pbStart').textContent=`Your best: ${fmt(best.s)} points${best.t?` · fastest home ${best.t} s`:''}`; $('pbStart').classList.remove('hide')}
+}
+showIntro();
+const puffs=[]; const puffMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9});
+function burstSnow(pos){for(let i=0;i<18;i++){let p=puffs.find(q=>!q.visible); if(!p){if(puffs.length>90)break; p=new THREE.Mesh(new THREE.SphereGeometry(.22,6,4),puffMat); scene.add(p); puffs.push(p)} p.visible=true; p.position.set(pos.x,.8+Math.random()*1.4,pos.z); p.userData.v=new THREE.Vector3((Math.random()-.5)*9,4+Math.random()*6,(Math.random()-.5)*6); p.userData.l=.9+Math.random()*.4; p.scale.setScalar(.6+Math.random()*.8)}}
 const clockEl=$('clock').querySelector('b'), giftEl=$('gifts').querySelector('b');
 
 function reset(){
   [...decor,...items].forEach(o=>scene.remove(o)); decor.length=0; items.length=0;
   if(finale){scene.remove(finale.group); finale=null}
-  lane=1; targetX=0; dist=0; t=0; gifts=0; speed=18; slow=0; combo=0; won=false; finishT=0;
+  lane=1; targetX=0; dist=0; t=0; gifts=0; speed=18; slow=0; combo=0; won=false; finishT=0; lives=3; points=0; mult=1; jumpT=0; power=null; powerT=0; shieldOn=false; endReason=''; shieldMesh.visible=false; giftsSpawned=0; realT=0; stats={stomp:0,smash:0,hits:0,gold:0,maxCombo:0}; R=mulberry(seed); updHud(); setupGhost();
   carWrap.position.set(0,0,0); carWrap.rotation.set(0,0,0);
   for(let z=10;z>-170;z-=9){spawnDecor(z)} decorZ=-170;
   for(let z=0;z>-170;z-=24){spawnLamps(z)} lampZ=-170;
@@ -191,20 +311,67 @@ function reset(){
 function spawnRow(z){
   // pattern: 0-2 obstacles + gift trail, always leave one free lane
   const prog=dist/DIST;
-  const obs=new Set(); const nObs=Math.random()<.25+prog*.45?(Math.random()<.35+prog*.3?2:1):0;
-  while(obs.size<nObs) obs.add(Math.random()*3|0);
-  for(const l of obs){const s=A.snowman.clone(); s.scale.setScalar(S*.62); s.rotation.y=Math.random()*.6-.3; place(s,LANES[l],z); s.userData={type:'obs',lane:l}; items.push(s)}
-  const free=[0,1,2].filter(l=>!obs.has(l)); const gl=free[Math.random()*free.length|0];
-  const n=2+(Math.random()*3|0);
-  for(let i=0;i<n;i++){const g=makeGift(); place(g,LANES[gl],z-i*3.2); g.position.y=.9; g.userData={type:'gift',lane:gl,ph:Math.random()*6}; items.push(g)}
+  const obs=new Set(); const nObs=R()<.25+prog*.3?(R()<.3+prog*.15?2:1):0;
+  while(obs.size<nObs) obs.add(R()*3|0);
+  for(const l of obs){const s=A.snowman.clone(); s.scale.setScalar(S*.62); s.rotation.y=R()*.6-.3; place(s,LANES[l],z); s.userData={type:'obs',lane:l}; if(nObs===1&&prog>.3&&R()<.45){const to=l===1?(R()<.5?0:2):1; s.userData.slide={a:LANES[l],b:LANES[to],ph:R()*6}} items.push(s)}
+  const free=[0,1,2].filter(l=>!obs.has(l)); const gl=free[R()*free.length|0];
+  const n=2+(R()*3|0);
+  giftsSpawned+=n; for(let i=0;i<n;i++){const gold=R()<.07; const g=gold?makeGold():makeGift(); place(g,LANES[gl],z-i*3.2); g.position.y=.9; g.userData={type:'gift',gold,lane:gl,ph:R()*6}; items.push(g)}
+  if(R()<.2){const pl=free.length>1?free.find(l=>l!==gl):gl; spawnPower(pl,z-(pl===gl?n*3.2+2:4))}
 }
+function makeGold(){const g=makeGift(); g.traverse(o=>{if(o.isMesh){o.material=o.material.clone(); o.material.color.set(0xFFD34D); o.material.metalness=.8; o.material.roughness=.2; o.material.emissive=new THREE.Color(0xFFB000); o.material.emissiveIntensity=.35}}); g.scale.setScalar(1.15); return g}
+const POW={turbo:{icon:'🚀',name:'Turbo',dur:4.5,col:0xFF7A45},magnet:{icon:'🧲',name:'Magnet',dur:7,col:0xE73672},shield:{icon:'🫧',name:'Shield',dur:0,col:0x4fc3f7},clock:{icon:'⏰',name:'+10 s',dur:0,col:0xFEC63D},heart:{icon:'❤️',name:'Extra life',dur:0,col:0xff3b5c}};
+function makePower(type){
+  const c=POW[type].col, g=new THREE.Group(), m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.55,roughness:.3,metalness:.1});
+  const w=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.3,roughness:.3});
+  if(type==='turbo'){const b=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,1,16),w); const n=new THREE.Mesh(new THREE.ConeGeometry(.28,.5,16),m); n.position.y=.75; const f=new THREE.Mesh(new THREE.ConeGeometry(.22,.5,12),new THREE.MeshBasicMaterial({color:0xFFC14D})); f.rotation.x=Math.PI; f.position.y=-.75; g.add(b,n,f); g.rotation.z=-.5}
+  if(type==='magnet'){const u=new THREE.Mesh(new THREE.TorusGeometry(.45,.16,10,24,Math.PI),m); u.rotation.z=Math.PI; const t1=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.3,12),w); t1.position.set(-.45,.15,0); const t2=t1.clone(); t2.position.x=.45; g.add(u,t1,t2)}
+  if(type==='shield'){const b=new THREE.Mesh(new THREE.SphereGeometry(.55,24,16),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.4,transparent:true,opacity:.55,roughness:.05})); const sf=new THREE.Mesh(new THREE.OctahedronGeometry(.25),w); g.add(b,sf)}
+  if(type==='clock'){const d=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.16,28),m); d.rotation.x=Math.PI/2; const face=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.18,28),w); face.rotation.x=Math.PI/2; const h1=new THREE.Mesh(new THREE.BoxGeometry(.06,.3,.06),new THREE.MeshBasicMaterial({color:0x12303a})); h1.position.set(0,.13,.12); const h2=new THREE.Mesh(new THREE.BoxGeometry(.22,.06,.06),h1.material); h2.position.set(.1,0,.12); g.add(d,face,h1,h2)}
+  if(type==='heart'){const sh=new THREE.Shape(); sh.moveTo(0,-.45); sh.bezierCurveTo(-.6,0,-.45,.5,0,.22); sh.bezierCurveTo(.45,.5,.6,0,0,-.45); const h=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:3}),m); h.position.z=-.11; g.add(h)}
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.04,8,40),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.6})); ring.rotation.x=Math.PI/2; ring.position.y=-.7; g.add(ring);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  return g;
+}
+function spawnPower(lane,z){
+  const prog=dist/DIST; const bag=['turbo','turbo','magnet','magnet','shield','clock','clock'];
+  bag.push('heart'); if(prog>.5) bag.push('clock');
+  const type=bag[R()*bag.length|0]; const p=makePower(type); place(p,LANES[lane],z); p.position.y=1.2; p.userData={type:'power',pow:type,lane,ph:R()*6}; items.push(p);
+}
+let shieldMesh; const trail=[]; let trailT=0, trailI=0;
+function setupGhost(){
+  const best=LS.get('goat_best'); ghostT=0; ghostLabel='';
+  if(challenge&&challenge.w){ghostT=challenge.t; ghostLabel=challenge.n} else if(best&&best.t){ghostT=best.t; ghostLabel='your best'}
+  $('ghost').classList.toggle('hide',!ghostT);
+}
+function updHud(){$('lives').textContent='❤️'.repeat(lives)+'🤍'.repeat(Math.max(0,3-lives)); $('mult').textContent='×'+mult; giftEl.textContent=gifts; $('pts').textContent=fmt(points)+' pts'}
+function givePower(type){
+  const P=POW[type]; play('sfx_tree-sparkle-pop',.7,1.15);
+  if(type==='clock'){t=Math.max(0,t-10); toast('+10 seconds!',900); return}
+  if(type==='heart'){lives=Math.min(3,lives+1); updHud(); toast('Extra life!',900); return}
+  if(type==='shield'){shieldOn=true; shieldMesh.visible=true; toast('Shield on!',900); return}
+  power=type; powerT=P.dur; powerDur=P.dur; $('pIcon').textContent=P.icon; $('pName').textContent=P.name; $('power').classList.remove('hide');
+  if(type==='turbo'){toast('TURBO!',900); play('sfx_toy-engine-horn',.5,1.25)} else toast('Magnet!',900);
+}
+function hurt(o){
+  if(power==='turbo'){stats.smash++; o.userData.fly=1; points+=100*mult; updHud(); burstSnow(o.position); play('sfx_snow-puff',.7,1.3); toast('Smash! +'+100*mult,600); return}
+  if(jumpT>0){stats.stomp++; o.userData.hit=true; o.visible=false; burstSnow(o.position); points+=150*mult; updHud(); jumpT=JUMP; play('sfx_snow-puff',.8,1.5); play('sfx_tree-sparkle-pop',.5,1.4); toast('Stomp! +'+150*mult,700); return}
+  stats.hits++; o.userData.hit=true; o.visible=false; burstSnow(o.position);
+  if(shieldOn){shieldOn=false; shieldMesh.visible=false; play('sfx_snow-puff',.8,1.4); toast('Shield saved you!',900); shake=.25; return}
+  lives--; combo=0; mult=1; slow=1.2; shake=.5; play('sfx_snow-puff',.9); updHud();
+  if(lives<=0){endReason='crash'; finish(false); toast('The tree fell off!',1600)} else toast(lives===1?'Last life!':'Ouch!',700);
+}
+function carY(){return jumpT>0?Math.sin(Math.PI*(1-jumpT/JUMP))*2.3:0}
+function jump(){if(state!=='play'||jumpT>0)return; jumpT=JUMP; play('sfx_whoosh-frost',.5,.8)}
 function toast(s,ms=1100){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,ms)}
 
 // ---------- finale ----------
 function buildFinale(){
   const g=new THREE.Group();
-  const home=A.house1.clone(); home.scale.setScalar(S*1.25); home.position.set(0,0,-34); g.add(home);
-  const sa=A.sledA.clone(); sa.scale.setScalar(S*.42); sa.position.set(-3.2,0,-22); g.add(sa); const sb=A.sledB.clone(); sb.scale.setScalar(S*.42); sb.position.set(4.6,0,-21); g.add(sb);
+  const ground=o=>{o.updateMatrixWorld(true); const b=new THREE.Box3().setFromObject(o); o.position.y+=.05-b.min.y; return o};
+  const home=A.house1.clone(); home.scale.setScalar(S*1.9); home.position.set(0,0,-25); g.add(ground(home));
+  const sa=A.sledA.clone(); sa.scale.setScalar(S*.6); sa.position.set(-3.9,0,-14); g.add(ground(sa)); const sb=A.sledB.clone(); sb.scale.setScalar(S*.6); sb.position.set(4.1,0,-14); g.add(ground(sb));
+  const glow=new THREE.PointLight(0xffc27a,60,30,1.6); glow.position.set(0,4,-18); g.add(glow);
   // fireworks
   const N=1600, geo=new THREE.BufferGeometry(), pos=new Float32Array(N*3), col=new Float32Array(N*3);
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('color',new THREE.BufferAttribute(col,3));
@@ -225,32 +392,92 @@ function burst(){
 
 // ---------- input ----------
 function steer(d){if(state!=='play')return; const n=Math.max(0,Math.min(2,lane+d)); if(n!==lane){lane=n; play('sfx_whoosh-frost',.35,1.2)}}
-addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))steer(-1); if(['ArrowRight','d','D'].includes(e.key))steer(1); if((e.key===' '||e.key==='Enter')&&state!=='play'&&state!=='load'&&!$('start').classList.contains('hide'))begin()});
+addEventListener('keydown',e=>{if(['ArrowUp','w','W',' '].includes(e.key)&&state==='play'){e.preventDefault();jump()} if(['ArrowLeft','a','A'].includes(e.key))steer(-1); if(['ArrowRight','d','D'].includes(e.key))steer(1); if((e.key===' '||e.key==='Enter')&&state!=='play'&&state!=='load'&&!$('start').classList.contains('hide'))begin()});
 let tx=null,ty=null;
 canvas.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY});
-canvas.addEventListener('pointerup',e=>{if(tx===null)return; const dx=e.clientX-tx; if(Math.abs(dx)>30)steer(dx>0?1:-1); else steer(e.clientX<innerWidth/2?-1:1); tx=null});
+canvas.addEventListener('pointerup',e=>{if(tx===null)return; const dx=e.clientX-tx, dy=e.clientY-ty; if(dy<-35&&Math.abs(dy)>Math.abs(dx))jump(); else if(Math.abs(dx)>30)steer(dx>0?1:-1); else steer(e.clientX<innerWidth/2?-1:1); tx=null});
 
 // ---------- flow ----------
-function begin(){
-  AC.resume(); reset(); state='play';
+function begin(m){
+  mode=typeof m==='string'?m:'free'; seed=mode==='daily'?today:mode==='challenge'&&challenge.sd?challenge.sd:(Math.random()*1e9|0);
+  unlockAudio(); reset(); track('start/'+mode); state='play';
   ['start','end'].forEach(i=>$(i).classList.add('hide')); ['hud','bar','mute'].forEach(i=>$(i).classList.remove('hide'));
   startMusic(); play('sfx_toy-engine-horn',.6); toast('Go!',800);
 }
 function finish(ok){
-  state='finale'; won=ok; finishT=0; buildFinale(); play('sfx_sleigh-bells',.8);
-  if(!ok) toast('Midnight!',1600); else toast('Home!',1400);
+  for(let k=items.length-1;k>=0;k--){scene.remove(items[k])} items.length=0;
+  state='finale'; won=ok; finishT=0; power=null; $('power').classList.add('hide'); if(ok) points+=Math.round(Math.max(0,GAME_T-realT)*40)+lives*300; buildFinale(); play('sfx_sleigh-bells',.8);
+  if(!ok&&endReason!=='crash'){endReason='midnight'; toast('Midnight!',1600)} else if(ok) toast('Home!',1400);
 }
 function showEnd(){
   state='end';
-  const secs=Math.round(t), score=gifts*100+(won?Math.max(0,Math.round((GAME_T-t)*20)):0);
-  $('endTitle').textContent=won?'Home before midnight!':'Midnight caught you!';
-  $('endText').textContent=won?`You drove the tree home in ${secs} seconds and collected ${gifts} gifts.`:`The clock struck twelve ${Math.round((1-dist/DIST)*100)}% before home — but you still collected ${gifts} gifts.`;
-  $('sGifts').textContent=gifts; $('sTime').textContent=secs+'s'; $('sScore').textContent=score;
+  const secs=Math.round(realT), score=points;
+  const ratio=gifts/Math.max(1,giftsSpawned); const st=won?(ratio>=.7?3:2):(ratio>=.35||dist/DIST>.6?1:0); $('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+  $('endTitle').textContent=won?'Home before midnight!':endReason==='crash'?'The tree fell off!':'Midnight caught you!';
+  $('endText').textContent=won?`You drove the tree home in ${secs} seconds with ${lives} ${lives===1?'life':'lives'} left and collected ${gifts} gifts.`:endReason==='crash'?`Three snowmen too many — ${Math.round((1-dist/DIST)*100)}% of the way was left. You collected ${gifts} gifts.`:`The clock struck twelve ${Math.round((1-dist/DIST)*100)}% before home — but you still collected ${gifts} gifts.`;
+  $('sGifts').textContent=gifts; $('sTime').textContent=secs+'s'; $('sScore').textContent=fmt(score);
+  const best=LS.get('goat_best')||{s:0,t:0}; let rec=false;
+  if(score>best.s){best.s=score; rec=true} if(won&&(!best.t||secs<best.t)){best.t=secs; rec=true}
+  LS.set('goat_best',best); if(mode==='daily'){const d=LS.get('goat_daily_'+today)||0; if(score>d)LS.set('goat_daily_'+today,score)} $('rec').classList.toggle('hide',!rec);
+  $('pbEnd').textContent=`Personal best: ${fmt(best.s)} points${best.t?` · fastest home ${best.t} s`:''}`;
+  if(challenge){const beat=score>challenge.s||(won&&challenge.w&&secs<challenge.t); $('chalRes').textContent=beat?`🏆 You beat ${challenge.n}! Send the challenge back.`:`${challenge.n} is still ahead: ${fmt(challenge.s)} points${challenge.w?` · ${challenge.t} s`:''}. One more try?`; $('chalRes').classList.remove('hide')}
+  // badges
+  const have=new Set(LS.get('goat_badges')||[]), fresh=[];
+  const got={home:won,perfect:won&&stats.hits===0,stomp:stats.stomp>=5,smash:stats.smash>=5,gold:stats.gold>=3,combo:stats.maxCombo>=30,fast:won&&secs<70,daily:mode==='daily'};
+  for(const [k] of BADGES) if(got[k]&&!have.has(k)){have.add(k);fresh.push(k)}
+  LS.set('goat_badges',[...have]);
+  $('badges').innerHTML=BADGES.map(([k,i,n])=>`<div class="${fresh.includes(k)?'new':have.has(k)?'on':''}" title="${n}"><b>${i}</b>${n}</div>`).join('');
+  $('bcount').textContent=`${have.size}/${BADGES.length}`;
+  if(fresh.length) setTimeout(()=>toast('New badge!',1200),400);
+  submitScore({score,secs,won,gifts});
+  track(`finish/${mode}/${won?'home':endReason}`); track(`score/${Math.floor(score/5000)*5}k`); if(won) track(`time/${Math.floor(secs/10)*10}s`);
+  const off=BRAND.tiers[st]; $('rewardOn').classList.toggle('hide',!off); $('rewardOff').classList.toggle('hide',!!off);
+  if(off){$('code').textContent=BRAND.prefix+off; $('rtext').textContent=`${off}% off for ${'★'.repeat(st)}${st<3?` · get ${st+1}★ for ${BRAND.tiers[st+1]}%`:' · the top reward'}`}
   $('end').classList.remove('hide');
-  lastResult={secs,gifts,score,won};
+  lastResult={secs,gifts,score,won,st,seed};
 }
 let lastResult=null;
-$('play').onclick=begin; $('again').onclick=begin;
+$('play').onclick=()=>begin(challenge?'challenge':'free'); $('again').onclick=()=>begin(mode); $('daily').onclick=()=>begin('daily');
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let myCity='';
+async function getCity(){if(myCity)return myCity; try{const r=await fetch('https://get.geojs.io/v1/ip/geo.json'); const j=await r.json(); myCity=(j.city||j.country||'').slice(0,24)}catch(e){} return myCity}
+const sb=CFG.supabaseUrl&&CFG.supabaseKey;
+let lastRow=null, posted=false;
+async function submitScore(r){
+  const nick=($('pname').value||'').trim().slice(0,16)||'Player'; const city=$('city').checked?await getCity():'';
+  const row={nick,city,score:r.score,secs:r.secs,won:r.won,gifts:r.gifts,mode,day:mode==='daily'?today:0,seed};
+  const loc=LS.get('goat_board')||[]; loc.push({...row,me:1,at:Date.now()}); loc.sort((a,b)=>b.score-a.score); LS.set('goat_board',loc.slice(0,20));
+  lastRow=row; posted=false; $('pname2').value=nick==='Player'?'':nick; $('post').disabled=false; $('post').textContent='Put me on the board'; $('postNote').textContent=sb?'':'The world board opens soon. For now your runs are saved on this device.';
+  renderBoard(row);
+}
+async function renderBoard(mine){
+  let rows=[]; let title='Top on this device';
+  if(sb){try{const q=mode==='daily'?`&day=eq.${today}`:'';const r=await fetch(`${CFG.supabaseUrl}/rest/v1/scores?select=nick,city,score,secs,won${q}&order=score.desc&limit=10`,{headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey}}); if(r.ok){rows=await r.json(); title=mode==='daily'?`Today's top · ${todayLabel}`:'World top 10'}}catch(e){}}
+  if(!rows.length) rows=(LS.get('goat_board')||[]).slice(0,8);
+  $('lbTitle').textContent=title;
+  $('lb').innerHTML=rows.map((x,i)=>`<li class="${mine&&x.score===mine.score&&x.nick===mine.nick?'me':''}"><span class="r">${i+1}</span><span class="n">${esc(x.nick)}${x.city?` <span class="c">· ${esc(x.city)}</span>`:''}</span><span class="c">${x.won?x.secs+' s':'—'}</span><span class="s">${fmt(x.score)}</span></li>`).join('');
+}
+$('post').onclick=async()=>{
+  if(!lastRow||posted)return; const nick=($('pname2').value||'').trim().slice(0,16)||'Player'; $('pname').value=nick; try{localStorage.setItem('goat_name',nick)}catch(e){}
+  const loc=LS.get('goat_board')||[]; const me=loc.find(x=>x.me&&x.score===lastRow.score&&x.nick===lastRow.nick); if(me)me.nick=nick; LS.set('goat_board',loc); lastRow.nick=nick;
+  if($('city').checked&&!lastRow.city){lastRow.city=await getCity(); if(me)me.city=lastRow.city; LS.set('goat_board',loc)}
+  if(sb){try{await fetch(CFG.supabaseUrl+'/rest/v1/scores',{method:'POST',headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(lastRow)})}catch(e){}}
+  posted=true; $('post').textContent='On the board ✓'; $('post').disabled=true; track('board-post'); renderBoard(lastRow);
+};
+$('pname').addEventListener('change',()=>{try{localStorage.setItem('goat_name',$('pname').value.trim())}catch(e){}});
+try{if(localStorage.getItem('goat_city')==='1')$('city').checked=true}catch(e){}
+$('city').addEventListener('change',()=>{try{localStorage.setItem('goat_city',$('city').checked?'1':'0')}catch(e){}});
+try{const n=localStorage.getItem('goat_name'); if(n)$('pname').value=n}catch(e){}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+$('share').onclick=async()=>{ track('share');
+  const n=($('pname').value||'A friend').trim().slice(0,16); try{localStorage.setItem('goat_name',n)}catch(e){}
+  const r=lastResult; const c=btoa(unescape(encodeURIComponent(JSON.stringify({n,s:r.score,t:r.secs,w:r.won,sd:r.seed})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const url=location.origin+location.pathname+'?c='+c; const text=`${n} scored ${fmt(r.score)} points${r.won?` and got home in ${r.secs} s`:''} in Goat Car: Home by Midnight. Can you beat it?`;
+  if(navigator.share){try{await navigator.share({title:'Goat Car challenge',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  toast(await copyText(text+' '+url)?'Link copied!':'Copy failed',1200);
+};
+$('copy').onclick=async()=>{track('coupon-copy'); toast(await copyText($('code').textContent)?'Code copied!':'Copy failed',1000)};
+$('subf').onsubmit=e=>{e.preventDefault(); track('subscribe'); const v=$('email').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return; LS.set('goat_sub',1); $('subf').classList.add('hide'); $('subOk').classList.remove('hide'); window.dispatchEvent(new CustomEvent('goat-subscribe',{detail:{email:v}}))};
 
 // share card 4:5
 $('card').onclick=()=>{
@@ -260,8 +487,8 @@ $('card').onclick=()=>{
   x.drawImage(src,(src.width-sw)/2,(src.height-sh)/2,sw,sh,0,0,W,H*.7);
   const gr=x.createLinearGradient(0,H*.6,0,H); gr.addColorStop(0,'rgba(3,120,148,0)'); gr.addColorStop(.25,'#037894'); gr.addColorStop(1,'#04313d'); x.fillStyle=gr; x.fillRect(0,H*.6,W,H*.4);
   x.fillStyle='#F7EFEC'; x.textAlign='center';
-  x.font='800 92px "Sansita Swashed"'; x.fillText(lastResult.won?'Home by midnight!':'Almost home!',W/2,H*.8);
-  x.font='700 46px Quicksand'; x.fillText(`${lastResult.gifts} gifts · ${lastResult.secs} s · ${lastResult.score} points`,W/2,H*.87);
+  x.font='800 92px "Sansita Swashed"'; x.fillText(lastResult.won?'Home by midnight!':'Almost home!',W/2,H*.77); x.font='700 60px Quicksand'; x.fillStyle='#FFD9A0'; x.fillText($('stars').textContent,W/2,H*.83); x.fillStyle='#F7EFEC';
+  x.font='700 46px Quicksand'; x.fillText(`${lastResult.gifts} gifts · ${lastResult.secs} s · ${lastResult.score} points`,W/2,H*.885);
   x.font='600 34px Quicksand'; x.globalAlpha=.85; x.fillText('Can you beat it?  ·  gt.agency',W/2,H*.94);
   cv.toBlob(async b=>{
     const dl=window.claude&&window.claude.use?await window.claude.use('downloads').catch(()=>null):null;
@@ -271,7 +498,7 @@ $('card').onclick=()=>{
 };
 
 // ---------- loop ----------
-function resize(){const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<h?72:55; camera.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=(w<h?72:55)+(typeof power!=='undefined'&&power==='turbo'?10:0); camera.updateProjectionMatrix()}
 addEventListener('resize',resize); resize();
 const clock=new THREE.Clock(); const cAmb=new THREE.Color(), cFog=new THREE.Color();
 function setPhase(k){ // k 0..2 continuous
@@ -286,13 +513,15 @@ function tick(){
   const dt=Math.min(.05,clock.getDelta());
   const T=performance.now()/1000;
   if(state==='play'){
-    t+=dt;
+    t+=dt; realT+=dt;
     const prog=dist/DIST;
-    const target=(18+prog*22)*(slow>0?.45:1); speed+= (target-speed)*Math.min(1,dt*2.5); slow=Math.max(0,slow-dt);
+    const target=(18+prog*13)*(slow>0?.45:1)*(power==='turbo'?1.75:1); speed+= (target-speed)*Math.min(1,dt*2.5); slow=Math.max(0,slow-dt);
     dist+=speed*dt;
     const left=Math.max(0,GAME_T-t); clockEl.textContent=`00:${String(Math.floor(left/60)).padStart(2,'0')}:${String(Math.floor(left%60)).padStart(2,'0')}`.slice(3);
     $('bar').querySelector('i').style.width=(Math.min(1,prog)*100)+'%'; $('bar').querySelector('.car').style.left=(Math.min(1,prog)*100)+'%';
     const pk=Math.min(2,prog*3); if(Math.floor(pk)!==Math.floor(phaseK)&&pk<2.999){$('street').textContent=PHASES[Math.floor(pk)].name; toast(PHASES[Math.floor(pk)].name.split(' · ')[1],1300)} phaseK=pk; setPhase(pk);
+    if(power){powerT-=dt; $('pBar').style.width=Math.max(0,powerT/powerDur*100)+'%'; if(powerT<=0){power=null; $('power').classList.add('hide')}}
+    if(jumpT>0) jumpT=Math.max(0,jumpT-dt);
     if(prog>=1) finish(true); else if(left<=0) finish(false);
   }
   if(state==='play'||state==='finale'){
@@ -305,19 +534,29 @@ function tick(){
     if(state==='play'){
       while(decorZ>-170){decorZ-=9; spawnDecor(decorZ)}
       while(lampZ>-170){lampZ-=24; spawnLamps(lampZ)}
-      while(spawnZ>-150 && dist<DIST-160){spawnRow(spawnZ); spawnZ-=Math.max(13,26-dist/DIST*12)}
+      while(spawnZ>-150 && dist<DIST-160){spawnRow(spawnZ); spawnZ-=Math.max(15,26-dist/DIST*9)}
     }
     // items
     const cx=carWrap.position.x;
     for(let i=items.length-1;i>=0;i--){const o=items[i]; o.position.z+=mv;
-      if(o.userData.type==='gift'){o.rotation.y+=dt*2.4; o.position.y=.9+Math.sin(T*3+o.userData.ph)*.15}
-      const dz=Math.abs(o.position.z-0), dx=Math.abs(o.position.x-cx);
-      if(state==='play'&&dz<1.4&&dx<1.5){
-        if(o.userData.type==='gift'){gifts++; combo++; giftEl.textContent=gifts; chime(combo); if(combo%5===0){play('sfx_tree-sparkle-pop',.6);toast('+'+combo+' in a row!',700)} scene.remove(o); items.splice(i,1); continue}
-        else if(!o.userData.hit){o.userData.hit=true; slow=1.4; combo=0; shake=.45; play('sfx_snow-puff',.9); toast('Oops!',600); o.rotation.z=.9*(Math.random()<.5?-1:1); o.position.y=.3}
+      const ud=o.userData;
+      if(ud.type==='gift'){o.rotation.y+=dt*2.4; o.position.y=.9+Math.sin(T*3+ud.ph)*.15;
+        if(power==='magnet'&&o.position.z>-28&&o.position.z<2){o.position.x+=(cx-o.position.x)*Math.min(1,dt*6); o.position.z+=dt*8}}
+      if(ud.slide&&!ud.hit){ud.slide.ph+=dt*1.6; o.position.x=ud.slide.a+(ud.slide.b-ud.slide.a)*(.5-.5*Math.cos(ud.slide.ph))}
+      if(ud.type==='power'){o.rotation.y+=dt*2; o.position.y=1.2+Math.sin(T*3+ud.ph)*.2}
+      if(ud.fly){o.position.y+=dt*14; o.position.x+=(o.position.x>=cx?1:-1)*dt*12; o.rotation.x+=dt*9; if(o.position.y>14){scene.remove(o);items.splice(i,1);continue}}
+      const dz=Math.abs(o.position.z-0), dx=Math.abs(o.position.x-cx), cy=carY();
+      if(state==='play'&&dz<1.4&&dx<1.5&&!ud.fly){
+        if(ud.type==='gift'&&Math.abs(cy+0.4-o.position.y)<2.2){gifts++; combo++; stats.maxCombo=Math.max(stats.maxCombo,combo); if(ud.gold)stats.gold++; mult=combo>=20?3:combo>=10?2:1; points+=(ud.gold?500:100)*mult; updHud(); chime(combo);
+          if(ud.gold){toast('Golden gift ×5!',800); play('sfx_tree-sparkle-pop',.7,1.3)} else if(combo===10||combo===20){toast('Multiplier ×'+mult+'!',900); play('sfx_sleigh-bells',.5,1.2)}
+          scene.remove(o); items.splice(i,1); continue}
+        if(ud.type==='power'){givePower(ud.pow); scene.remove(o); items.splice(i,1); continue}
+        if(ud.type==='obs'&&!ud.hit) hurt(o);
       }
       if(o.position.z>20){scene.remove(o);items.splice(i,1)}
     }
+    for(const p of puffs){if(!p.visible)continue; const v=p.userData.v; v.y-=dt*18; p.position.addScaledVector(v,dt); p.position.z+=mv; p.userData.l-=dt; if(p.userData.l<=0||p.position.y<0)p.visible=false}
+    if(ghostT&&state==='play'){const gp=Math.min(1,t/ghostT); $('ghost').style.left=(gp*100)+'%'}
     // snow flakes
     const p=snowGeo.attributes.position.array;
     for(let i=0;i<SN;i++){p[i*3+1]-=dt*2.2; p[i*3+2]+=mv*.8; if(p[i*3+1]<0)p[i*3+1]=25; if(p[i*3+2]>12)p[i*3+2]-=130}
@@ -326,13 +565,17 @@ function tick(){
   // car
   targetX=LANES[lane]; const px=carWrap.position.x; carWrap.position.x+=(targetX-px)*Math.min(1,dt*9);
   carWrap.rotation.y=-(targetX-px)*.12; carWrap.rotation.z=(targetX-px)*.03;
-  car.position.y=Math.abs(Math.sin(T*(state==='play'?14:4)))*.06;
+  car.position.y=carY()+Math.abs(Math.sin(T*(state==='play'?14:4)))*.06; car.rotation.x=jumpT>0?-Math.sin(Math.PI*(1-jumpT/JUMP))*.25:0;
+  shieldMesh.position.y=1.6+carY(); shieldMesh.rotation.y+=dt; shieldMesh.material.opacity=.22+Math.sin(T*5)*.06;
+  const fovT=(innerWidth<innerHeight?72:55)+(power==='turbo'?10:0); if(Math.abs(camera.fov-fovT)>.05){camera.fov+=(fovT-camera.fov)*Math.min(1,dt*4); camera.updateProjectionMatrix()}
+  if(power==='turbo'&&state==='play'){trailT-=dt; if(trailT<=0){trailT=.03; const p=trail[trailI++%trail.length]; p.position.set(carWrap.position.x+(Math.random()-.5)*1.2,.4+carY()+Math.random()*.6,1.2); p.visible=true; p.scale.setScalar(1)}}
+  for(const p of trail){if(!p.visible)continue; p.position.z+=dt*30; p.scale.multiplyScalar(1-dt*3); if(p.position.z>14||p.scale.x<.05)p.visible=false}
   if(shake>0){shake-=dt; carWrap.rotation.z+=Math.sin(T*60)*shake*.2}
   // camera
   const camT=state==='finale'?Math.min(1,finishT/2.2):0;
   const por=innerWidth<innerHeight;
-  camera.position.set(carWrap.position.x*(por?.3:.55), (por?6.8:4.6)+camT*2.2, (por?11.5:9.5)-camT*1.5);
-  camera.lookAt(carWrap.position.x*(por?.2:.35), (por?.4:1.6)+camT*5, (por?-9:-12)-camT*14);
+  camera.position.set(carWrap.position.x*(por?.3:.55)*(1-camT), (por?6.8:4.6)+camT*.6, (por?11.5:9.5)-camT*2.5);
+  camera.lookAt(carWrap.position.x*(por?.2:.35)*(1-camT), (por?.4:1.6)+camT*(por?2.6:1.4), (por?-9:-12)-camT*8);
   sun.position.set(-18+carWrap.position.x,30,12); sun.target.position.set(carWrap.position.x,0,-8);
   // finale
   if(finale){
@@ -354,13 +597,16 @@ function tick(){
   // collect emissive materials (windows, lamp bulbs) for night glow
   ['house0','house1','house2','lamp'].forEach(n=>A[n].traverse(o=>{if(o.isMesh){const m=o.material; if(m.emissive&&m.emissive.getHex()&&!m.userData.base){m.userData.base=m.emissiveIntensity||1; glowMats.push(m)}}}));
   carWrap=new THREE.Group(); car=A.car; car.scale.setScalar(S*.9); car.rotation.y=window.CAR_ROT??Math.PI/2; carWrap.add(car); scene.add(carWrap);
+  shieldMesh=new THREE.Mesh(new THREE.SphereGeometry(2.1,32,20),new THREE.MeshStandardMaterial({color:0x7fd8ff,emissive:0x3fb8ff,emissiveIntensity:.5,transparent:true,opacity:.25,roughness:.05,depthWrite:false})); shieldMesh.visible=false; carWrap.add(shieldMesh);
+  const tm=new THREE.MeshBasicMaterial({color:0xFFB347,transparent:true,opacity:.8}); for(let i=0;i<40;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.18,6,4),tm); p.visible=false; scene.add(p); trail.push(p)}
   await Promise.all(['holiday-ride','sfx_sleigh-bells','sfx_snow-puff','sfx_toy-engine-horn','sfx_tree-sparkle-pop','sfx_whoosh-frost'].map(snd));
   reset(); setPhase(0); state='menu';
-  $('play').disabled=false; $('play').textContent='Start the ride'; $('loading').textContent='Best with sound on';
+  $('play').disabled=false; $('daily').disabled=false; $('play').textContent=challenge?`Race ${challenge.n}'s track`:'Start the ride'; $('loading').textContent='Best with sound on';
   renderer.setAnimationLoop(tick);
-  window.GAME={begin,steer,get state(){return state},set dist(v){dist=v},get dist(){return dist},set t(v){t=v}};
+  window.GAME={begin,steer,jump,givePower,get state(){return state},set dist(v){dist=v},get dist(){return dist},set t(v){t=v}};
   window.RES='ready';
 })();
 </script>
+<script>document.addEventListener('click',e=>{const a=e.target.closest('a[href*="gt.agency"]');if(a){try{window.goatcounter&&window.goatcounter.count({path:'game/click-gt-agency',event:true})}catch(_){}}});</script>
 </body>
 </html>
