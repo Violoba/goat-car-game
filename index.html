@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Goat Car: Home by Midnight</title>
+<style>
+@font-face{font-family:"Sansita Swashed";src:url(fonts/Sansita.woff2) format("woff2");font-weight:700 900}
+@font-face{font-family:Quicksand;src:url(fonts/Quicksand.woff2) format("woff2");font-weight:300 700}
+:root{--teal:#037894;--orange:#FF7A45;--cream:#F7EFEC;--ink:#12303a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b3440;font-family:Quicksand,system-ui,sans-serif;color:var(--cream);touch-action:none;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.glass{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:11px 22px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 30px rgba(3,40,50,.25);color:var(--cream);font:700 16px Quicksand,sans-serif;text-decoration:none;cursor:pointer}
+.glass:hover{background:rgba(255,255,255,.26)}
+.glass.hot{background:rgba(255,122,69,.38);border-color:rgba(255,190,160,.7)}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:16px clamp(12px,3vw,28px);pointer-events:none;gap:10px}
+.chip{background:rgba(6,40,50,.38);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:8px 16px;font-weight:700;font-size:15px;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.chip b{display:block;font-family:"Sansita Swashed",serif;font-size:clamp(22px,3.4vw,32px);font-weight:800;color:#FFD9A0}
+#clock b{color:#fff}
+#bar{position:fixed;left:50%;transform:translateX(-50%);top:16px;width:min(38vw,360px);height:14px;border-radius:9px;background:rgba(6,40,50,.4);border:1px solid rgba(255,255,255,.4);overflow:visible;pointer-events:none}
+#bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:linear-gradient(90deg,#4fb3ae,#FF7A45)}
+#bar .car,#bar .home{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:20px}
+#bar .home{left:100%}
+#bar .lbl{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+#mute{position:fixed;right:clamp(12px,3vw,28px);bottom:18px;pointer-events:auto;min-height:44px;width:44px;padding:0;font-size:18px}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 40%,rgba(3,120,148,.25),rgba(4,30,40,.72))}
+.card{max-width:560px;width:100%;text-align:center;padding:clamp(24px,4vw,40px);border-radius:28px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 30px 80px rgba(0,20,30,.45)}
+.card h1{font-family:"Sansita Swashed",serif;font-weight:800;font-size:clamp(38px,7vw,64px);line-height:1;margin:0 0 6px}
+.card h1 span{color:var(--orange)}
+.card h2{font-family:"Sansita Swashed",serif;font-weight:800;font-size:clamp(30px,5.5vw,48px);line-height:1.05;margin:0 0 10px}
+.card p{margin:10px 0;font-size:17px;line-height:1.5}
+.card .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.keys{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:14px;opacity:.9}
+.keys span{padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
+.stats{display:flex;justify-content:center;gap:12px;margin:16px 0 4px}
+.stats div{flex:1;max-width:150px;padding:12px;border-radius:18px;background:rgba(6,40,50,.35);border:1px solid rgba(255,255,255,.3)}
+.stats b{display:block;font-family:"Sansita Swashed",serif;font-size:34px;color:#FFD9A0;line-height:1.1}
+.small{font-size:13px!important;opacity:.8}
+.hide{display:none!important}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:"Sansita Swashed",serif;font-weight:800;font-size:clamp(34px,7vw,64px);color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .35s}
+#loading{font-size:15px;margin-top:14px;opacity:.85}
+@media (max-width:640px){#bar{top:auto;bottom:26px;width:62vw}#mute{bottom:auto;top:84px}.chip{padding:6px 12px;font-size:12px}.chip b{font-size:22px}.card p{font-size:15px}.stats b{font-size:26px}}
+.tapL,.tapR{position:fixed;bottom:0;width:50%;height:38%;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide">
+  <div class="chip" id="gifts">Gifts<b>0</b></div>
+  <div class="chip" id="clock">Midnight in<b>01:30</b></div>
+</div>
+<div id="bar" class="hide"><i></i><span class="car">🚗</span><span class="home">🏠</span><div class="lbl" id="street">Street 1 · Daylight</div></div>
+<button id="mute" class="glass hide" aria-label="Sound on or off">🔊</button>
+<div id="toast"></div>
+
+<div class="screen" id="start">
+  <div class="card">
+    <h1>Goat Car <span>Home by Midnight</span></h1>
+    <p>Drive the tree home through the snowy town, grab the gifts, dodge the snowmen and reach the door before the clock strikes twelve.</p>
+    <div class="keys"><span>← → or A D</span><span>Swipe or tap left / right</span></div>
+    <div class="row"><button class="glass hot" id="play" disabled>Loading…</button></div>
+    <div id="loading">Loading the town</div>
+  </div>
+</div>
+
+<div class="screen hide" id="end">
+  <div class="card">
+    <h2 id="endTitle">Home in time!</h2>
+    <p id="endText"></p>
+    <div class="stats"><div>Gifts<b id="sGifts">0</b></div><div>Time<b id="sTime">0s</b></div><div>Score<b id="sScore">0</b></div></div>
+    <div class="row">
+      <button class="glass hot" id="again">Play again</button>
+      <button class="glass" id="card">Save my card</button>
+    </div>
+    <div class="row"><a class="glass" href="https://gt.agency" target="_blank" rel="noopener">Want a game like this for your brand?</a></div>
+    <p class="small">A playable piece of the Christmas Goat Car project by GT.Agency</p>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const $=id=>document.getElementById(id);
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(55,1,0.1,400);
+const LANES=[-3.4,0,3.4], S=0.25;
+const DIST=2100, GAME_T=90;
+
+// ---------- light & sky ----------
+const hemi=new THREE.HemisphereLight(0xdff3ff,0x8aa6b8,1.1); scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1dd,2.2); sun.position.set(-18,30,12); sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-22,right:22,top:30,bottom:-30,near:1,far:90}); scene.add(sun); scene.add(sun.target);
+scene.fog=new THREE.Fog(0xbfe3ea,40,170);
+const PHASES=[ // day, dusk, night
+ {sky:new THREE.Color(0x9fd6e2),fog:new THREE.Color(0xcde9ee),sun:2.3,hemi:1.15,glow:0, name:'Street 1 · Daylight'},
+ {sky:new THREE.Color(0xf2a07a),fog:new THREE.Color(0xe8b39a),sun:1.3,hemi:0.8,glow:0.6, name:'Street 2 · Sunset'},
+ {sky:new THREE.Color(0x0e2b45),fog:new THREE.Color(0x1d3b57),sun:0.45,hemi:0.62,glow:1, name:'Street 3 · Holiday night'}];
+
+// ---------- ground & road ----------
+const snowMat=new THREE.MeshStandardMaterial({color:0xf3f8fb,roughness:.9});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,600),snowMat); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; ground.position.z=-200; scene.add(ground);
+const rc=document.createElement('canvas'); rc.width=256; rc.height=512; const rx=rc.getContext('2d');
+rx.fillStyle='#c9d6de'; rx.fillRect(0,0,256,512);
+for(let i=0;i<500;i++){rx.fillStyle=`rgba(255,255,255,${Math.random()*.35})`; rx.fillRect(Math.random()*256,Math.random()*512,2,2)}
+rx.fillStyle='rgba(255,255,255,.9)'; [85,171].forEach(x=>{for(let y=0;y<512;y+=128) rx.fillRect(x-3,y,6,64)});
+rx.fillStyle='#f6fbfd'; rx.fillRect(0,0,10,512); rx.fillRect(246,0,10,512);
+const roadTex=new THREE.CanvasTexture(rc); roadTex.wrapS=roadTex.wrapT=THREE.RepeatWrapping; roadTex.repeat.set(1,30); roadTex.colorSpace=THREE.SRGBColorSpace; roadTex.anisotropy=8;
+const road=new THREE.Mesh(new THREE.PlaneGeometry(10.5,600),new THREE.MeshStandardMaterial({map:roadTex,roughness:.75}));
+road.rotation.x=-Math.PI/2; road.position.set(0,0.02,-200); road.receiveShadow=true; scene.add(road);
+// snow banks
+const bankGeo=new THREE.CylinderGeometry(1,1.3,600,10,1,true);
+[-6.2,6.2].forEach(x=>{const b=new THREE.Mesh(bankGeo,snowMat); b.rotation.x=Math.PI/2; b.scale.set(1,1,.35); b.position.set(x,0,-200); b.receiveShadow=true; scene.add(b)});
+
+// ---------- falling snow ----------
+const SN=900, snowGeo=new THREE.BufferGeometry(), sp=new Float32Array(SN*3);
+for(let i=0;i<SN;i++){sp[i*3]=(Math.random()-.5)*60; sp[i*3+1]=Math.random()*25; sp[i*3+2]=-Math.random()*120+10}
+snowGeo.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const flakes=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:.16,transparent:true,opacity:.85,depthWrite:false})); scene.add(flakes);
+
+// ---------- assets ----------
+const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const A={};
+let MATS={};
+async function load(n){const g=await loader.loadAsync('models/'+n+'.glb'); const kill=[];
+ g.scene.traverse(o=>{if(o.isLine||o.isLineSegments||o.isPoints||/__wire/.test(o.name)){kill.push(o);return}
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=true; const ms=Array.isArray(o.material)?o.material:[o.material];
+   ms.forEach(m=>{const p=MATS[m.name.replace(/\.\d+$/,'')]; if(p&&!m.userData.fixed){m.userData.fixed=1; m.color.setRGB(p.color[0],p.color[1],p.color[2]); m.roughness=p.rough; m.metalness=p.metal||0; if('clearcoat' in m)m.clearcoat=p.coat||0;
+     if(p.emit>0){m.emissive.setRGB(p.color[0],p.color[1],p.color[2]); m.emissiveIntensity=p.emit*.6} else {m.emissive&&m.emissive.setRGB(0,0,0)} }})}});
+ kill.forEach(o=>o.parent&&o.parent.remove(o)); A[n]=g.scene; $('loading').textContent='Loading the town · '+Object.keys(A).length+'/9'}
+const glowMats=[];
+
+// ---------- audio ----------
+const AC=new (window.AudioContext||window.webkitAudioContext)(); const master=AC.createGain(); master.connect(AC.destination);
+let muted=false; const buf={};
+async function snd(n){try{const r=await fetch('audio/'+n+'.mp3');buf[n]=await AC.decodeAudioData(await r.arrayBuffer())}catch(e){}}
+function play(n,vol=1,rate=1){if(!buf[n])return null;const s=AC.createBufferSource();s.buffer=buf[n];s.playbackRate.value=rate;const g=AC.createGain();g.gain.value=vol;s.connect(g).connect(master);s.start();return s}
+let music=null;
+function startMusic(){if(music)try{music.stop()}catch(e){}; if(!buf['holiday-ride'])return; music=AC.createBufferSource(); music.buffer=buf['holiday-ride']; music.loop=true; const g=AC.createGain(); g.gain.value=.5; music.connect(g).connect(master); music.start()}
+function chime(i){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=[659,784,988,1175,1319][i%5];g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.35);o.connect(g).connect(master);o.start();o.stop(AC.currentTime+.4)}
+$('mute').onclick=()=>{muted=!muted;master.gain.value=muted?0:1;$('mute').textContent=muted?'🔈':'🔊'};
+
+// ---------- world objects ----------
+const decor=[], items=[];
+let car, carWrap;
+function makeGift(){
+  const cols=[0xFF7A45,0x037894,0xE73672,0xFEC63D,0x8a6fd1];
+  const c=cols[Math.random()*cols.length|0], r=cols[(Math.random()*cols.length|0)];
+  const g=new THREE.Group();
+  const box=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:.05}));
+  const rm=new THREE.MeshStandardMaterial({color:r===c?0xffffff:r,roughness:.3});
+  const r1=new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,.18),rm), r2=new THREE.Mesh(new THREE.BoxGeometry(.18,1.02,1.02),rm);
+  const bow=new THREE.Mesh(new THREE.TorusKnotGeometry(.16,.06,40,6,2,3),rm); bow.position.y=.62;
+  g.add(box,r1,r2,bow); g.traverse(o=>{if(o.isMesh)o.castShadow=true}); g.scale.setScalar(.95);
+  return g;
+}
+function place(obj,x,z){obj.position.set(x,0,z); scene.add(obj); return obj}
+function spawnDecor(z){
+  for(const side of [-1,1]){
+    const r=Math.random();
+    let o;
+    if(r<.42){o=A['house'+(Math.random()*3|0)].clone(); o.scale.setScalar(S*.95); o.position.set(side*(14+Math.random()*3),0,z); o.rotation.y=side>0?-Math.PI/2:Math.PI/2}
+    else {o=A.pine.clone(); o.scale.setScalar(S*(.8+Math.random()*.5)); o.position.set(side*(9+Math.random()*9),0,z+Math.random()*6); o.rotation.y=Math.random()*6}
+    scene.add(o); decor.push(o);
+  }
+}
+function spawnLamps(z){for(const side of [-1,1]){const l=A.lamp.clone(); l.scale.setScalar(S*1.05); l.position.set(side*7.2,0,z); scene.add(l); decor.push(l)}}
+
+// ---------- state ----------
+let state='load', lane=1, targetX=0, dist=0, t=0, gifts=0, speed=0, slow=0, spawnZ=0, decorZ=0, lampZ=0, phaseK=0, finishT=0, won=false, combo=0, shake=0, finale=null;
+const clockEl=$('clock').querySelector('b'), giftEl=$('gifts').querySelector('b');
+
+function reset(){
+  [...decor,...items].forEach(o=>scene.remove(o)); decor.length=0; items.length=0;
+  if(finale){scene.remove(finale.group); finale=null}
+  lane=1; targetX=0; dist=0; t=0; gifts=0; speed=18; slow=0; combo=0; won=false; finishT=0;
+  carWrap.position.set(0,0,0); carWrap.rotation.set(0,0,0);
+  for(let z=10;z>-170;z-=9){spawnDecor(z)} decorZ=-170;
+  for(let z=0;z>-170;z-=24){spawnLamps(z)} lampZ=-170;
+  spawnZ=-45;
+  giftEl.textContent='0';
+}
+function spawnRow(z){
+  // pattern: 0-2 obstacles + gift trail, always leave one free lane
+  const prog=dist/DIST;
+  const obs=new Set(); const nObs=Math.random()<.25+prog*.45?(Math.random()<.35+prog*.3?2:1):0;
+  while(obs.size<nObs) obs.add(Math.random()*3|0);
+  for(const l of obs){const s=A.snowman.clone(); s.scale.setScalar(S*.62); s.rotation.y=Math.random()*.6-.3; place(s,LANES[l],z); s.userData={type:'obs',lane:l}; items.push(s)}
+  const free=[0,1,2].filter(l=>!obs.has(l)); const gl=free[Math.random()*free.length|0];
+  const n=2+(Math.random()*3|0);
+  for(let i=0;i<n;i++){const g=makeGift(); place(g,LANES[gl],z-i*3.2); g.position.y=.9; g.userData={type:'gift',lane:gl,ph:Math.random()*6}; items.push(g)}
+}
+function toast(s,ms=1100){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,ms)}
+
+// ---------- finale ----------
+function buildFinale(){
+  const g=new THREE.Group();
+  const home=A.house1.clone(); home.scale.setScalar(S*1.25); home.position.set(0,0,-34); g.add(home);
+  const sa=A.sledA.clone(); sa.scale.setScalar(S*.42); sa.position.set(-3.2,0,-22); g.add(sa); const sb=A.sledB.clone(); sb.scale.setScalar(S*.42); sb.position.set(4.6,0,-21); g.add(sb);
+  // fireworks
+  const N=1600, geo=new THREE.BufferGeometry(), pos=new Float32Array(N*3), col=new Float32Array(N*3);
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.35,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  g.add(pts);
+  const vel=new Float32Array(N*3), life=new Float32Array(N).fill(0);
+  g.position.z=carWrap.position.z; scene.add(g);
+  finale={group:g,pts,vel,life,pos,col,next:0,burst:0};
+}
+function burst(){
+  const f=finale; const palette=[[1,.48,.27],[.2,.75,.9],[1,.35,.6],[1,.85,.4],[.65,.5,1]];
+  const c=palette[f.burst++%palette.length]; const cx=(Math.random()-.5)*26, cy=14+Math.random()*8, cz=-40-Math.random()*20;
+  const per=200; for(let k=0;k<per;k++){const i=(f.next++)%f.life.length;
+    const th=Math.random()*6.283, ph=Math.acos(2*Math.random()-1), sp=6+Math.random()*4;
+    f.pos.set([cx,cy,cz],i*3); f.vel.set([Math.sin(ph)*Math.cos(th)*sp,Math.cos(ph)*sp,Math.sin(ph)*Math.sin(th)*sp],i*3); f.col.set(c,i*3); f.life[i]=1.6+Math.random()*.6}
+  play('sfx_tree-sparkle-pop',.5,.7+Math.random()*.2);
+}
+
+// ---------- input ----------
+function steer(d){if(state!=='play')return; const n=Math.max(0,Math.min(2,lane+d)); if(n!==lane){lane=n; play('sfx_whoosh-frost',.35,1.2)}}
+addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))steer(-1); if(['ArrowRight','d','D'].includes(e.key))steer(1); if((e.key===' '||e.key==='Enter')&&state!=='play'&&state!=='load'&&!$('start').classList.contains('hide'))begin()});
+let tx=null,ty=null;
+canvas.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY});
+canvas.addEventListener('pointerup',e=>{if(tx===null)return; const dx=e.clientX-tx; if(Math.abs(dx)>30)steer(dx>0?1:-1); else steer(e.clientX<innerWidth/2?-1:1); tx=null});
+
+// ---------- flow ----------
+function begin(){
+  AC.resume(); reset(); state='play';
+  ['start','end'].forEach(i=>$(i).classList.add('hide')); ['hud','bar','mute'].forEach(i=>$(i).classList.remove('hide'));
+  startMusic(); play('sfx_toy-engine-horn',.6); toast('Go!',800);
+}
+function finish(ok){
+  state='finale'; won=ok; finishT=0; buildFinale(); play('sfx_sleigh-bells',.8);
+  if(!ok) toast('Midnight!',1600); else toast('Home!',1400);
+}
+function showEnd(){
+  state='end';
+  const secs=Math.round(t), score=gifts*100+(won?Math.max(0,Math.round((GAME_T-t)*20)):0);
+  $('endTitle').textContent=won?'Home before midnight!':'Midnight caught you!';
+  $('endText').textContent=won?`You drove the tree home in ${secs} seconds and collected ${gifts} gifts.`:`The clock struck twelve ${Math.round((1-dist/DIST)*100)}% before home — but you still collected ${gifts} gifts.`;
+  $('sGifts').textContent=gifts; $('sTime').textContent=secs+'s'; $('sScore').textContent=score;
+  $('end').classList.remove('hide');
+  lastResult={secs,gifts,score,won};
+}
+let lastResult=null;
+$('play').onclick=begin; $('again').onclick=begin;
+
+// share card 4:5
+$('card').onclick=()=>{
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const src=renderer.domElement, sr=src.width/src.height, tr=W/(H*.7);
+  let sw=src.width,sh=src.height; if(sr>tr){sw=sh*tr}else{sh=sw/tr}
+  x.drawImage(src,(src.width-sw)/2,(src.height-sh)/2,sw,sh,0,0,W,H*.7);
+  const gr=x.createLinearGradient(0,H*.6,0,H); gr.addColorStop(0,'rgba(3,120,148,0)'); gr.addColorStop(.25,'#037894'); gr.addColorStop(1,'#04313d'); x.fillStyle=gr; x.fillRect(0,H*.6,W,H*.4);
+  x.fillStyle='#F7EFEC'; x.textAlign='center';
+  x.font='800 92px "Sansita Swashed"'; x.fillText(lastResult.won?'Home by midnight!':'Almost home!',W/2,H*.8);
+  x.font='700 46px Quicksand'; x.fillText(`${lastResult.gifts} gifts · ${lastResult.secs} s · ${lastResult.score} points`,W/2,H*.87);
+  x.font='600 34px Quicksand'; x.globalAlpha=.85; x.fillText('Can you beat it?  ·  gt.agency',W/2,H*.94);
+  cv.toBlob(async b=>{
+    const dl=window.claude&&window.claude.use?await window.claude.use('downloads').catch(()=>null):null;
+    if(dl){try{await dl.save({filename:'goat-car-score.png',data:b})}catch(e){}}
+    else{const a=document.createElement('a'); a.download='goat-car-score.png'; a.href=URL.createObjectURL(b); a.click()}
+  },'image/png');
+};
+
+// ---------- loop ----------
+function resize(){const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<h?72:55; camera.updateProjectionMatrix()}
+addEventListener('resize',resize); resize();
+const clock=new THREE.Clock(); const cAmb=new THREE.Color(), cFog=new THREE.Color();
+function setPhase(k){ // k 0..2 continuous
+  const i=Math.min(1,Math.floor(k)), f=k-i, a=PHASES[i], b=PHASES[Math.min(2,i+1)];
+  cAmb.copy(a.sky).lerp(b.sky,f); scene.background=cAmb; cFog.copy(a.fog).lerp(b.fog,f); scene.fog.color.copy(cFog);
+  sun.intensity=THREE.MathUtils.lerp(a.sun,b.sun,f); hemi.intensity=THREE.MathUtils.lerp(a.hemi,b.hemi,f);
+  const glow=THREE.MathUtils.lerp(a.glow,b.glow,f);
+  glowMats.forEach(m=>m.emissiveIntensity=m.userData.base*(.15+glow*1.6));
+  sun.color.setHSL(.08,.6,THREE.MathUtils.lerp(.92,.7,Math.min(1,k)));
+}
+function tick(){
+  const dt=Math.min(.05,clock.getDelta());
+  const T=performance.now()/1000;
+  if(state==='play'){
+    t+=dt;
+    const prog=dist/DIST;
+    const target=(18+prog*22)*(slow>0?.45:1); speed+= (target-speed)*Math.min(1,dt*2.5); slow=Math.max(0,slow-dt);
+    dist+=speed*dt;
+    const left=Math.max(0,GAME_T-t); clockEl.textContent=`00:${String(Math.floor(left/60)).padStart(2,'0')}:${String(Math.floor(left%60)).padStart(2,'0')}`.slice(3);
+    $('bar').querySelector('i').style.width=(Math.min(1,prog)*100)+'%'; $('bar').querySelector('.car').style.left=(Math.min(1,prog)*100)+'%';
+    const pk=Math.min(2,prog*3); if(Math.floor(pk)!==Math.floor(phaseK)&&pk<2.999){$('street').textContent=PHASES[Math.floor(pk)].name; toast(PHASES[Math.floor(pk)].name.split(' · ')[1],1300)} phaseK=pk; setPhase(pk);
+    if(prog>=1) finish(true); else if(left<=0) finish(false);
+  }
+  if(state==='play'||state==='finale'){
+    const mv=state==='play'?speed*dt:Math.max(0,speed*(1-finishT*1.4))*dt;
+    if(state==='finale'){finishT+=dt}
+    roadTex.offset.y+=mv/20;
+    for(const o of decor){o.position.z+=mv}
+    for(let i=decor.length-1;i>=0;i--) if(decor[i].position.z>25){scene.remove(decor[i]);decor.splice(i,1)}
+    decorZ+=mv; lampZ+=mv; spawnZ+=mv;
+    if(state==='play'){
+      while(decorZ>-170){decorZ-=9; spawnDecor(decorZ)}
+      while(lampZ>-170){lampZ-=24; spawnLamps(lampZ)}
+      while(spawnZ>-150 && dist<DIST-160){spawnRow(spawnZ); spawnZ-=Math.max(13,26-dist/DIST*12)}
+    }
+    // items
+    const cx=carWrap.position.x;
+    for(let i=items.length-1;i>=0;i--){const o=items[i]; o.position.z+=mv;
+      if(o.userData.type==='gift'){o.rotation.y+=dt*2.4; o.position.y=.9+Math.sin(T*3+o.userData.ph)*.15}
+      const dz=Math.abs(o.position.z-0), dx=Math.abs(o.position.x-cx);
+      if(state==='play'&&dz<1.4&&dx<1.5){
+        if(o.userData.type==='gift'){gifts++; combo++; giftEl.textContent=gifts; chime(combo); if(combo%5===0){play('sfx_tree-sparkle-pop',.6);toast('+'+combo+' in a row!',700)} scene.remove(o); items.splice(i,1); continue}
+        else if(!o.userData.hit){o.userData.hit=true; slow=1.4; combo=0; shake=.45; play('sfx_snow-puff',.9); toast('Oops!',600); o.rotation.z=.9*(Math.random()<.5?-1:1); o.position.y=.3}
+      }
+      if(o.position.z>20){scene.remove(o);items.splice(i,1)}
+    }
+    // snow flakes
+    const p=snowGeo.attributes.position.array;
+    for(let i=0;i<SN;i++){p[i*3+1]-=dt*2.2; p[i*3+2]+=mv*.8; if(p[i*3+1]<0)p[i*3+1]=25; if(p[i*3+2]>12)p[i*3+2]-=130}
+    snowGeo.attributes.position.needsUpdate=true;
+  }
+  // car
+  targetX=LANES[lane]; const px=carWrap.position.x; carWrap.position.x+=(targetX-px)*Math.min(1,dt*9);
+  carWrap.rotation.y=-(targetX-px)*.12; carWrap.rotation.z=(targetX-px)*.03;
+  car.position.y=Math.abs(Math.sin(T*(state==='play'?14:4)))*.06;
+  if(shake>0){shake-=dt; carWrap.rotation.z+=Math.sin(T*60)*shake*.2}
+  // camera
+  const camT=state==='finale'?Math.min(1,finishT/2.2):0;
+  const por=innerWidth<innerHeight;
+  camera.position.set(carWrap.position.x*(por?.3:.55), (por?6.8:4.6)+camT*2.2, (por?11.5:9.5)-camT*1.5);
+  camera.lookAt(carWrap.position.x*(por?.2:.35), (por?.4:1.6)+camT*5, (por?-9:-12)-camT*14);
+  sun.position.set(-18+carWrap.position.x,30,12); sun.target.position.set(carWrap.position.x,0,-8);
+  // finale
+  if(finale){
+    finale.group.position.z=Math.min(0,finale.group.position.z+ (state==='finale'?Math.max(0,speed*(1-finishT*1.4))*dt:0));
+    if(state==='finale'&&finishT>.6){finale.nextT=(finale.nextT||0)-dt; if(finale.nextT<=0){burst(); finale.nextT=.35+Math.random()*.4}}
+    const f=finale; for(let i=0;i<f.life.length;i++){ if(f.life[i]<=0){f.pos[i*3+1]=-999;continue}
+      f.life[i]-=dt; f.vel[i*3+1]-=dt*4; for(let k=0;k<3;k++){f.vel[i*3+k]*=.985; f.pos[i*3+k]+=f.vel[i*3+k]*dt}
+      const fade=Math.max(0,Math.min(1,f.life[i])); }
+    f.pts.geometry.attributes.position.needsUpdate=true; f.pts.geometry.attributes.color.needsUpdate=true;
+    if(state==='finale'&&finishT>3.2) showEnd();
+  }
+  renderer.render(scene,camera);
+}
+
+// ---------- boot ----------
+(async()=>{
+  MATS=await (await fetch('models/materials.json')).json();
+  await Promise.all(['car','house0','house1','house2','lamp','pine','sledA','sledB','snowman'].map(load));
+  // collect emissive materials (windows, lamp bulbs) for night glow
+  ['house0','house1','house2','lamp'].forEach(n=>A[n].traverse(o=>{if(o.isMesh){const m=o.material; if(m.emissive&&m.emissive.getHex()&&!m.userData.base){m.userData.base=m.emissiveIntensity||1; glowMats.push(m)}}}));
+  carWrap=new THREE.Group(); car=A.car; car.scale.setScalar(S*.9); car.rotation.y=window.CAR_ROT??Math.PI/2; carWrap.add(car); scene.add(carWrap);
+  await Promise.all(['holiday-ride','sfx_sleigh-bells','sfx_snow-puff','sfx_toy-engine-horn','sfx_tree-sparkle-pop','sfx_whoosh-frost'].map(snd));
+  reset(); setPhase(0); state='menu';
+  $('play').disabled=false; $('play').textContent='Start the ride'; $('loading').textContent='Best with sound on';
+  renderer.setAnimationLoop(tick);
+  window.GAME={begin,steer,get state(){return state},set dist(v){dist=v},get dist(){return dist},set t(v){t=v}};
+  window.RES='ready';
+})();
+</script>
+</body>
+</html>
