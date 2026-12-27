@@ -58,12 +58,13 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .box p{font-size:15px!important;margin:6px 0!important}
 .box .row{margin-top:12px!important}
 #subf{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-#subf input,#pname{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font:600 16px Quicksand,sans-serif;min-width:0;flex:1 1 200px;max-width:280px;-webkit-user-select:text;user-select:text}
-#subf input::placeholder,#pname::placeholder{color:rgba(255,255,255,.65)}
+#subf input,#pname,#pname2{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font:600 16px Quicksand,sans-serif;min-width:0;flex:1 1 200px;max-width:280px;-webkit-user-select:text;user-select:text}
+#subf input::placeholder,#pname::placeholder,#pname2::placeholder{color:rgba(255,255,255,.65)}
 details.brands{margin-top:14px;text-align:left}
 details.brands summary{cursor:pointer;font-weight:800;text-align:center;list-style:none}
 details.brands summary::-webkit-details-marker{display:none}
 details.brands ul{margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
+.bonus{font-size:15px;line-height:1.6;margin:6px 0 2px;opacity:.95}.bonus b{color:#FFD9A0}
 .lb{list-style:none;margin:10px 0 0;padding:0;text-align:left;font-size:15px}
 .lb li{display:flex;gap:10px;align-items:center;padding:7px 12px;border-radius:12px}
 .lb li:nth-child(odd){background:rgba(255,255,255,.07)}
@@ -113,6 +114,7 @@ details.brands ul{margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1
     <div class="stars" id="stars">★★★</div><h2 id="endTitle">Home in time!</h2>
     <p id="endText"></p>
     <div class="stats"><div>Gifts<b id="sGifts">0</b></div><div>Time<b id="sTime">0s</b></div><div>Score<b id="sScore">0</b></div></div>
+    <div class="bonus" id="bonus"></div>
     <div id="rec" class="record hide">New personal record!</div>
     <div class="pb" id="pbEnd"></div>
     <div class="challenge hide" id="chalRes"></div>
@@ -142,7 +144,7 @@ details.brands ul{margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1
     <div class="box">
       <div class="lbl">Your reward</div>
       <div id="rewardOn"><div class="code" id="code">GOAT10</div><p id="rtext"></p>
-        <div class="row"><button class="glass" id="copy">Copy code</button><a class="glass hot" id="shop" href="https://gt.agency" target="_blank" rel="noopener">Use it in the shop</a></div></div>
+        <div class="row"><button class="glass" id="copy">Copy code</button><a class="glass hot" id="shop" href="https://gt.agency" target="_blank" rel="noopener">Send the code to GT.Agency</a></div></div>
       <p id="rewardOff" class="hide">Earn at least one star to unlock a discount. More stars, bigger discount.</p>
       <p class="small">Sample reward: in a brand's version this is its real code and shop link.</p>
     </div>
@@ -234,7 +236,11 @@ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const silentEl=(()=>{const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);const el=document.createElement('audio');el.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));el.loop=true;el.setAttribute('playsinline','');el.setAttribute('x-webkit-airplay','deny');el.preload='auto';return el})();
 function unlockAudio(){try{if(AC.state!=='running')AC.resume()}catch(e){} try{const p=silentEl.play();if(p)p.catch(()=>{})}catch(e){} try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}catch(e){}}
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){try{silentEl.pause()}catch(e){} try{AC.suspend()}catch(e){} try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
+  else if(state==='play'||state==='finale'){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} unlockAudio()}
+});
+addEventListener('pagehide',()=>{try{silentEl.pause()}catch(e){} try{AC.suspend()}catch(e){}});
 let muted=false; const buf={};
 async function snd(n){try{const r=await fetch('audio/'+n+'.mp3');buf[n]=await AC.decodeAudioData(await r.arrayBuffer())}catch(e){}}
 function play(n,vol=1,rate=1){if(!buf[n])return null;const s=AC.createBufferSource();s.buffer=buf[n];s.playbackRate.value=rate;const g=AC.createGain();g.gain.value=vol;s.connect(g).connect(master);s.start();return s}
@@ -278,14 +284,18 @@ let R=Math.random, seed=0, mode='free', realT=0, stats={};
 const today=(()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()})();
 const todayLabel=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 // ---- settings you can fill in later (no account = feature stays off) ----
-const CFG={goatcounter:'', supabaseUrl:'', supabaseKey:''};
+const CFG={goatcounter:'', supabaseUrl:'', supabaseKey:'', email:''};
 function track(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'game/'+path,title:title||path,event:true})}catch(e){}}
 if(CFG.goatcounter){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter='https://'+CFG.goatcounter+'.goatcounter.com/count';document.head.appendChild(sc)}
 const BADGES=[['home','🏠','Home before midnight'],['perfect','💎','Home without losing a life'],['stomp','🥾','5 snowmen stomped in one run'],['smash','🚀','5 turbo smashes in one run'],['gold','🥇','3 golden gifts in one run'],['combo','🔥','30 gifts in a row'],['fast','⚡','Home in under 70 s'],['daily','📅','Finish a daily run']];
+let endTimer=0; let hintDone=false;
+let bonusLeft=0, bonusTime=0, bonusLives=0;
 let giftsSpawned=0, ghostT=0, ghostLabel='';
 const BRAND={site:'https://gt.agency',prefix:'GOAT',tiers:[0,5,10,15]};
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let challenge=null; try{const c=new URLSearchParams(location.search).get('c'); if(c){const o=JSON.parse(decodeURIComponent(escape(atob(c.replace(/-/g,'+').replace(/_/g,'/'))))); if(o&&o.s>=0&&o.t>0) challenge={n:String(o.n||'A friend').slice(0,16),s:Math.round(o.s),t:Math.round(o.t),w:!!o.w,sd:o.sd|0}}}catch(e){}
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function makeCode(off){let r='';for(let i=0;i<5;i++)r+=ABC[Math.random()*32|0]; const body=`GOAT${off}-${r}`; let h=7; for(const c of body)h=(h*31+c.charCodeAt(0))%32; return body+ABC[h]}
 function fmt(n){return n.toLocaleString('en-US')}
 function showIntro(){
   const best=LS.get('goat_best');
@@ -301,7 +311,7 @@ const clockEl=$('clock').querySelector('b'), giftEl=$('gifts').querySelector('b'
 function reset(){
   [...decor,...items].forEach(o=>scene.remove(o)); decor.length=0; items.length=0;
   if(finale){scene.remove(finale.group); finale=null}
-  lane=1; targetX=0; dist=0; t=0; gifts=0; speed=18; slow=0; combo=0; won=false; finishT=0; lives=3; points=0; mult=1; jumpT=0; power=null; powerT=0; shieldOn=false; endReason=''; shieldMesh.visible=false; giftsSpawned=0; realT=0; stats={stomp:0,smash:0,hits:0,gold:0,maxCombo:0}; R=mulberry(seed); updHud(); setupGhost();
+  lane=1; targetX=0; dist=0; t=0; gifts=0; speed=18; slow=0; combo=0; won=false; finishT=0; lives=3; points=0; mult=1; jumpT=0; power=null; powerT=0; shieldOn=false; endReason=''; shieldMesh.visible=false; giftsSpawned=0; realT=0; hintDone=!!LS.get('goat_hint'); stats={stomp:0,smash:0,hits:0,gold:0,maxCombo:0}; R=mulberry(seed); updHud(); setupGhost();
   carWrap.position.set(0,0,0); carWrap.rotation.set(0,0,0);
   for(let z=10;z>-170;z-=9){spawnDecor(z)} decorZ=-170;
   for(let z=0;z>-170;z-=24){spawnLamps(z)} lampZ=-170;
@@ -405,16 +415,19 @@ function begin(m){
   startMusic(); play('sfx_toy-engine-horn',.6); toast('Go!',800);
 }
 function finish(ok){
+  if(state!=='play')return;
   for(let k=items.length-1;k>=0;k--){scene.remove(items[k])} items.length=0;
-  state='finale'; won=ok; finishT=0; power=null; $('power').classList.add('hide'); if(ok) points+=Math.round(Math.max(0,GAME_T-realT)*40)+lives*300; buildFinale(); play('sfx_sleigh-bells',.8);
+  lane=1; endTimer=setTimeout(()=>{if(state==='finale')showEnd()},ok?6000:4000);
+  state='finale'; won=ok; finishT=0; power=null; $('power').classList.add('hide'); bonusLeft=Math.max(0,Math.round(GAME_T-t)); bonusTime=ok?bonusLeft*100:0; bonusLives=ok?lives*500:0; points+=bonusTime+bonusLives; if(ok) setTimeout(()=>toast(`Time bonus +${fmt(bonusTime)}`,1300),1500); buildFinale(); play('sfx_sleigh-bells',.8);
   if(!ok&&endReason!=='crash'){endReason='midnight'; toast('Midnight!',1600)} else if(ok) toast('Home!',1400);
 }
 function showEnd(){
-  state='end';
+  if(state==='end')return; clearTimeout(endTimer); state='end';
   const secs=Math.round(realT), score=points;
-  const ratio=gifts/Math.max(1,giftsSpawned); const st=won?(ratio>=.7?3:2):(ratio>=.35||dist/DIST>.6?1:0); $('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+  const ratio=gifts/Math.max(1,giftsSpawned); const st=won?1+(ratio>=.6?1:0)+(bonusLeft>=15?1:0):(ratio>=.35||dist/DIST>.6?1:0); $('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
   $('endTitle').textContent=won?'Home before midnight!':endReason==='crash'?'The tree fell off!':'Midnight caught you!';
   $('endText').textContent=won?`You drove the tree home in ${secs} seconds with ${lives} ${lives===1?'life':'lives'} left and collected ${gifts} gifts.`:endReason==='crash'?`Three snowmen too many — ${Math.round((1-dist/DIST)*100)}% of the way was left. You collected ${gifts} gifts.`:`The clock struck twelve ${Math.round((1-dist/DIST)*100)}% before home — but you still collected ${gifts} gifts.`;
+  $('bonus').innerHTML=won?`Gifts & stunts <b>${fmt(score-bonusTime-bonusLives)}</b> · Time left ${bonusLeft} s <b>+${fmt(bonusTime)}</b> · Lives ${lives} <b>+${fmt(bonusLives)}</b><br><span class="small">★ home · ★ 60% of gifts · ★ 15 s or more left</span>`:`<span class="small">★ home · ★ 60% of gifts · ★ 15 s or more left</span>`;
   $('sGifts').textContent=gifts; $('sTime').textContent=secs+'s'; $('sScore').textContent=fmt(score);
   const best=LS.get('goat_best')||{s:0,t:0}; let rec=false;
   if(score>best.s){best.s=score; rec=true} if(won&&(!best.t||secs<best.t)){best.t=secs; rec=true}
@@ -432,7 +445,7 @@ function showEnd(){
   submitScore({score,secs,won,gifts});
   track(`finish/${mode}/${won?'home':endReason}`); track(`score/${Math.floor(score/5000)*5}k`); if(won) track(`time/${Math.floor(secs/10)*10}s`);
   const off=BRAND.tiers[st]; $('rewardOn').classList.toggle('hide',!off); $('rewardOff').classList.toggle('hide',!!off);
-  if(off){$('code').textContent=BRAND.prefix+off; $('rtext').textContent=`${off}% off for ${'★'.repeat(st)}${st<3?` · get ${st+1}★ for ${BRAND.tiers[st+1]}%`:' · the top reward'}`}
+  if(off){const code=makeCode(off); $('code').textContent=code; lastCode=code; const issued=LS.get('goat_codes')||[]; issued.push({code,off,score,at:Date.now()}); LS.set('goat_codes',issued.slice(-20)); $('rtext').textContent=`${off}% off for ${'★'.repeat(st)}${st<3?` · get ${st+1}★ for ${BRAND.tiers[st+1]}%`:' · the top reward'}`}
   $('end').classList.remove('hide');
   lastResult={secs,gifts,score,won,st,seed};
 }
@@ -442,7 +455,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let myCity='';
 async function getCity(){if(myCity)return myCity; try{const r=await fetch('https://get.geojs.io/v1/ip/geo.json'); const j=await r.json(); myCity=(j.city||j.country||'').slice(0,24)}catch(e){} return myCity}
 const sb=CFG.supabaseUrl&&CFG.supabaseKey;
-let lastRow=null, posted=false;
+let lastRow=null, posted=false, lastCode='';
 async function submitScore(r){
   const nick=($('pname').value||'').trim().slice(0,16)||'Player'; const city=$('city').checked?await getCity():'';
   const row={nick,city,score:r.score,secs:r.secs,won:r.won,gifts:r.gifts,mode,day:mode==='daily'?today:0,seed};
@@ -476,6 +489,7 @@ $('share').onclick=async()=>{ track('share');
   if(navigator.share){try{await navigator.share({title:'Goat Car challenge',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   toast(await copyText(text+' '+url)?'Link copied!':'Copy failed',1200);
 };
+$('shop').onclick=e=>{track('coupon-send'); if(CFG.email&&lastCode){e.preventDefault(); const sub=encodeURIComponent('Goat Car reward '+lastCode); const body=encodeURIComponent(`Hello GT.Agency,\n\nI won this code in Goat Car: ${lastCode}\nScore: ${lastResult?lastResult.score:''}\n\nMy project:\n`); location.href=`mailto:${CFG.email}?subject=${sub}&body=${body}`}};
 $('copy').onclick=async()=>{track('coupon-copy'); toast(await copyText($('code').textContent)?'Code copied!':'Copy failed',1000)};
 $('subf').onsubmit=e=>{e.preventDefault(); track('subscribe'); const v=$('email').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return; LS.set('goat_sub',1); $('subf').classList.add('hide'); $('subOk').classList.remove('hide'); window.dispatchEvent(new CustomEvent('goat-subscribe',{detail:{email:v}}))};
 
@@ -512,6 +526,7 @@ function setPhase(k){ // k 0..2 continuous
 function tick(){
   const dt=Math.min(.05,clock.getDelta());
   const T=performance.now()/1000;
+  if(state==='play'&&document.hidden) return;
   if(state==='play'){
     t+=dt; realT+=dt;
     const prog=dist/DIST;
@@ -522,7 +537,7 @@ function tick(){
     const pk=Math.min(2,prog*3); if(Math.floor(pk)!==Math.floor(phaseK)&&pk<2.999){$('street').textContent=PHASES[Math.floor(pk)].name; toast(PHASES[Math.floor(pk)].name.split(' · ')[1],1300)} phaseK=pk; setPhase(pk);
     if(power){powerT-=dt; $('pBar').style.width=Math.max(0,powerT/powerDur*100)+'%'; if(powerT<=0){power=null; $('power').classList.add('hide')}}
     if(jumpT>0) jumpT=Math.max(0,jumpT-dt);
-    if(prog>=1) finish(true); else if(left<=0) finish(false);
+    if(lives<=0){endReason='crash'; finish(false)} else if(prog>=1) finish(true); else if(left<=0) finish(false);
   }
   if(state==='play'||state==='finale'){
     const mv=state==='play'?speed*dt:Math.max(0,speed*(1-finishT*1.4))*dt;
@@ -538,14 +553,16 @@ function tick(){
     }
     // items
     const cx=carWrap.position.x;
-    for(let i=items.length-1;i>=0;i--){const o=items[i]; o.position.z+=mv;
+    for(let i=items.length-1;i>=0;i--){const o=items[i]; if(!o)continue; o.position.z+=mv;
       const ud=o.userData;
       if(ud.type==='gift'){o.rotation.y+=dt*2.4; o.position.y=.9+Math.sin(T*3+ud.ph)*.15;
         if(power==='magnet'&&o.position.z>-28&&o.position.z<2){o.position.x+=(cx-o.position.x)*Math.min(1,dt*6); o.position.z+=dt*8}}
+      if(ud.type==='obs'&&!hintDone&&state==='play'&&o.position.z>-22&&o.position.z<-14){hintDone=true; LS.set('goat_hint',1); toast('Swipe ↑ to stomp it!',1500)}
       if(ud.slide&&!ud.hit){ud.slide.ph+=dt*1.6; o.position.x=ud.slide.a+(ud.slide.b-ud.slide.a)*(.5-.5*Math.cos(ud.slide.ph))}
       if(ud.type==='power'){o.rotation.y+=dt*2; o.position.y=1.2+Math.sin(T*3+ud.ph)*.2}
       if(ud.fly){o.position.y+=dt*14; o.position.x+=(o.position.x>=cx?1:-1)*dt*12; o.rotation.x+=dt*9; if(o.position.y>14){scene.remove(o);items.splice(i,1);continue}}
       const dz=Math.abs(o.position.z-0), dx=Math.abs(o.position.x-cx), cy=carY();
+      if(state!=='play'&&state!=='finale')break;
       if(state==='play'&&dz<1.4&&dx<1.5&&!ud.fly){
         if(ud.type==='gift'&&Math.abs(cy+0.4-o.position.y)<2.2){gifts++; combo++; stats.maxCombo=Math.max(stats.maxCombo,combo); if(ud.gold)stats.gold++; mult=combo>=20?3:combo>=10?2:1; points+=(ud.gold?500:100)*mult; updHud(); chime(combo);
           if(ud.gold){toast('Golden gift ×5!',800); play('sfx_tree-sparkle-pop',.7,1.3)} else if(combo===10||combo===20){toast('Multiplier ×'+mult+'!',900); play('sfx_sleigh-bells',.5,1.2)}
@@ -585,7 +602,7 @@ function tick(){
       f.life[i]-=dt; f.vel[i*3+1]-=dt*4; for(let k=0;k<3;k++){f.vel[i*3+k]*=.985; f.pos[i*3+k]+=f.vel[i*3+k]*dt}
       const fade=Math.max(0,Math.min(1,f.life[i])); }
     f.pts.geometry.attributes.position.needsUpdate=true; f.pts.geometry.attributes.color.needsUpdate=true;
-    if(state==='finale'&&finishT>3.2) showEnd();
+    if(state==='finale'&&finishT>(won?3.2:2)) showEnd();
   }
   renderer.render(scene,camera);
 }
