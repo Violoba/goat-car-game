@@ -296,7 +296,7 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 let challenge=null; try{const c=new URLSearchParams(location.search).get('c'); if(c){const o=JSON.parse(decodeURIComponent(escape(atob(c.replace(/-/g,'+').replace(/_/g,'/'))))); if(o&&o.s>=0&&o.t>0) challenge={n:String(o.n||'A friend').slice(0,16),s:Math.round(o.s),t:Math.round(o.t),w:!!o.w,sd:o.sd|0}}}catch(e){}
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const validUntil=new Date(Date.now()+7*864e5); const validTag=String(validUntil.getDate()).padStart(2,'0')+String(validUntil.getMonth()+1).padStart(2,'0'); const validLabel=validUntil.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-function makeCode(off){let r='';for(let i=0;i<4;i++)r+=ABC[Math.random()*32|0]; const body=`GOAT${off}-${validTag}-${r}`; let h=7; for(const c of body)h=(h*31+c.charCodeAt(0))%32; return body+ABC[h]}
+function makeCode(off){let r='';for(let i=0;i<4;i++)r+=ABC[Math.random()*32|0]; const body=`GOAT${off}-${validTag}-${r}`; let h=7; for(const c of body)h=(h*31+c.charCodeAt(0))%32; return body+"-"+ABC[h]}
 function fmt(n){return n.toLocaleString('en-US')}
 function showIntro(){
   const best=LS.get('goat_best');
