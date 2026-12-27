@@ -31,6 +31,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .card h2{font-family:"Sansita Swashed",serif;font-weight:800;font-size:clamp(30px,5.5vw,48px);line-height:1.05;margin:0 0 10px}
 .card p{margin:10px 0;font-size:17px;line-height:1.5}
 .card .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.keys span{white-space:normal}.card{box-sizing:border-box}.card *{max-width:100%;box-sizing:border-box}
+@media (hover:hover) and (pointer:fine){.keys span:nth-child(2){display:none}}
+@media (pointer:coarse){.keys span:nth-child(1){display:none}}
 .keys{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:14px;opacity:.9}
 .keys span{padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
 .stats{display:flex;justify-content:center;gap:12px;margin:16px 0 4px}
@@ -45,7 +48,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #mult{font-weight:800;color:#FF7A45;margin-left:4px}
 #power{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:16px;background:rgba(255,122,69,.35);border:1px solid rgba(255,220,200,.6);backdrop-filter:blur(10px);font-weight:700;font-size:14px}
 #power i{display:block;width:60px;height:6px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}#power u{display:block;height:100%;background:#fff;width:100%}
-.legend{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px;font-size:12px;line-height:1.25}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin-top:16px;font-size:12px;line-height:1.25}
 .screen{overflow-y:auto;align-items:flex-start}.screen .card{margin:auto}
 #pts{display:block;font-size:12px;font-weight:700;opacity:.85;margin-top:2px}
 #bar .ghost{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:18px;opacity:.8;transition:left .2s linear}
