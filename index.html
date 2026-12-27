@@ -295,7 +295,8 @@ const BRAND={site:'https://gt.agency',prefix:'GOAT',tiers:[0,5,10,15]};
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let challenge=null; try{const c=new URLSearchParams(location.search).get('c'); if(c){const o=JSON.parse(decodeURIComponent(escape(atob(c.replace(/-/g,'+').replace(/_/g,'/'))))); if(o&&o.s>=0&&o.t>0) challenge={n:String(o.n||'A friend').slice(0,16),s:Math.round(o.s),t:Math.round(o.t),w:!!o.w,sd:o.sd|0}}}catch(e){}
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function makeCode(off){let r='';for(let i=0;i<5;i++)r+=ABC[Math.random()*32|0]; const body=`GOAT${off}-${r}`; let h=7; for(const c of body)h=(h*31+c.charCodeAt(0))%32; return body+ABC[h]}
+const validUntil=new Date(Date.now()+7*864e5); const validTag=String(validUntil.getDate()).padStart(2,'0')+String(validUntil.getMonth()+1).padStart(2,'0'); const validLabel=validUntil.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+function makeCode(off){let r='';for(let i=0;i<4;i++)r+=ABC[Math.random()*32|0]; const body=`GOAT${off}-${validTag}-${r}`; let h=7; for(const c of body)h=(h*31+c.charCodeAt(0))%32; return body+ABC[h]}
 function fmt(n){return n.toLocaleString('en-US')}
 function showIntro(){
   const best=LS.get('goat_best');
@@ -445,7 +446,7 @@ function showEnd(){
   submitScore({score,secs,won,gifts});
   track(`finish/${mode}/${won?'home':endReason}`); track(`score/${Math.floor(score/5000)*5}k`); if(won) track(`time/${Math.floor(secs/10)*10}s`);
   const off=BRAND.tiers[st]; $('rewardOn').classList.toggle('hide',!off); $('rewardOff').classList.toggle('hide',!!off);
-  if(off){const code=makeCode(off); $('code').textContent=code; lastCode=code; const issued=LS.get('goat_codes')||[]; issued.push({code,off,score,at:Date.now()}); LS.set('goat_codes',issued.slice(-20)); $('rtext').textContent=`${off}% off for ${'★'.repeat(st)}${st<3?` · get ${st+1}★ for ${BRAND.tiers[st+1]}%`:' · the top reward'}`}
+  if(off){const code=makeCode(off); $('code').textContent=code; lastCode=code; const issued=LS.get('goat_codes')||[]; issued.push({code,off,score,at:Date.now()}); LS.set('goat_codes',issued.slice(-20)); $('rtext').textContent=`Valid until ${validLabel} · ${off}% off for ${'★'.repeat(st)}${st<3?` · get ${st+1}★ for ${BRAND.tiers[st+1]}%`:' · the top reward'}`}
   $('end').classList.remove('hide');
   lastResult={secs,gifts,score,won,st,seed};
 }
@@ -489,7 +490,7 @@ $('share').onclick=async()=>{ track('share');
   if(navigator.share){try{await navigator.share({title:'Goat Car challenge',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   toast(await copyText(text+' '+url)?'Link copied!':'Copy failed',1200);
 };
-$('shop').onclick=e=>{track('coupon-send'); if(CFG.email&&lastCode){e.preventDefault(); const sub=encodeURIComponent('Goat Car reward '+lastCode); const body=encodeURIComponent(`Hello GT.Agency,\n\nI won this code in Goat Car: ${lastCode}\nScore: ${lastResult?lastResult.score:''}\n\nMy project:\n`); location.href=`mailto:${CFG.email}?subject=${sub}&body=${body}`}};
+$('shop').onclick=e=>{track('coupon-send'); if(CFG.email&&lastCode){e.preventDefault(); const sub=encodeURIComponent('Goat Car reward '+lastCode); const body=encodeURIComponent(`Hello GT.Agency,\n\nI won this code in Goat Car: ${lastCode} (valid until ${validLabel})\nScore: ${lastResult?lastResult.score:''}\n\nMy project:\n`); location.href=`mailto:${CFG.email}?subject=${sub}&body=${body}`}};
 $('copy').onclick=async()=>{track('coupon-copy'); toast(await copyText($('code').textContent)?'Code copied!':'Copy failed',1000)};
 $('subf').onsubmit=e=>{e.preventDefault(); track('subscribe'); const v=$('email').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return; LS.set('goat_sub',1); $('subf').classList.add('hide'); $('subOk').classList.remove('hide'); window.dispatchEvent(new CustomEvent('goat-subscribe',{detail:{email:v}}))};
 
