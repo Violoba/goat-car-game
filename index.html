@@ -231,18 +231,15 @@ const glowMats=[];
 
 // ---------- audio ----------
 const AC=new (window.AudioContext||window.webkitAudioContext)(); const master=AC.createGain(); master.connect(AC.destination);
-// iPhone: with the ring/silent switch on, Web Audio is muted unless the audio session is "playback"
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-const silentEl=(()=>{const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);const el=document.createElement('audio');el.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));el.loop=true;el.setAttribute('playsinline','');el.setAttribute('x-webkit-airplay','deny');el.preload='auto';return el})();
-function unlockAudio(){try{if(AC.state!=='running')AC.resume()}catch(e){} try{const p=silentEl.play();if(p)p.catch(()=>{})}catch(e){} try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}catch(e){}}
-['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){try{silentEl.pause()}catch(e){} try{AC.suspend()}catch(e){} try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
-  else if(state==='play'||state==='finale'){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} unlockAudio()}
-});
-addEventListener('pagehide',()=>{try{silentEl.pause()}catch(e){} try{AC.suspend()}catch(e){}});
+// iPhone: no background audio session, so the mic and other apps stay free when the tab is hidden
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+function unlockAudio(){try{if(AC.state!=='running')AC.resume()}catch(e){} try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}catch(e){}}
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!document.hidden)unlockAudio()},{passive:true}));
+function sleepAudio(){try{if(music){music.stop();music=null}}catch(e){} try{AC.suspend()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sleepAudio(); else if(state==='play'||state==='finale'){unlockAudio(); if(state==='play')startMusic()}});
+addEventListener('pagehide',sleepAudio); addEventListener('blur',()=>{if(document.hidden)sleepAudio()});
 let muted=false; const buf={};
-async function snd(n){try{const r=await fetch('audio/'+n+'.mp3');buf[n]=await AC.decodeAudioData(await r.arrayBuffer())}catch(e){}}
+async function snd(n){try{const r=await fetch('audio/'+n+'.mp3');buf[n]=await AC.decodeAudioData(await r.arrayBuffer()); if(n==='holiday-ride'&&state==='play'&&!music&&!document.hidden)startMusic()}catch(e){}}
 function play(n,vol=1,rate=1){if(!buf[n])return null;const s=AC.createBufferSource();s.buffer=buf[n];s.playbackRate.value=rate;const g=AC.createGain();g.gain.value=vol;s.connect(g).connect(master);s.start();return s}
 let music=null;
 function startMusic(){if(music)try{music.stop()}catch(e){}; if(!buf['holiday-ride'])return; music=AC.createBufferSource(); music.buffer=buf['holiday-ride']; music.loop=true; const g=AC.createGain(); g.gain.value=.5; music.connect(g).connect(master); music.start()}
@@ -446,7 +443,9 @@ function showEnd(){
   submitScore({score,secs,won,gifts});
   track(`finish/${mode}/${won?'home':endReason}`); track(`score/${Math.floor(score/5000)*5}k`); if(won) track(`time/${Math.floor(secs/10)*10}s`);
   const off=BRAND.tiers[st]; $('rewardOn').classList.toggle('hide',!off); $('rewardOff').classList.toggle('hide',!!off);
-  if(off){const code=makeCode(off); $('code').textContent=code; lastCode=code; const issued=LS.get('goat_codes')||[]; issued.push({code,off,score,at:Date.now()}); LS.set('goat_codes',issued.slice(-20)); $('rtext').textContent=`Valid until ${validLabel} · ${off}% off for ${'★'.repeat(st)}${st<3?` · get ${st+1}★ for ${BRAND.tiers[st+1]}%`:' · the top reward'}`}
+  if(off){let mine=LS.get('goat_mycode'); if(mine&&Date.now()-mine.at>7*864e5) mine=null;
+    if(!mine||off>mine.off){mine={code:makeCode(off),off,at:Date.now(),label:validLabel}; LS.set('goat_mycode',mine)}
+    const code=mine.code; $('code').textContent=code; lastCode=code; $('rtext').textContent=`${mine.off}% off · one code per player · valid until ${mine.label}${mine.off<15?` · get ${mine.off===5?2:3}★ to raise it to ${mine.off===5?10:15}%`:''}`}
   $('end').classList.remove('hide');
   lastResult={secs,gifts,score,won,st,seed};
 }
