@@ -151,7 +151,7 @@ details.brands ul{margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1
           <form id="vf" class="row"><input type="email" id="vemail" placeholder="your@email.com" required autocomplete="email"><button class="glass hot" type="submit" id="vbtn">Get my code</button></form>
           <p class="small">One code per email, valid 3 days. The code works only when you contact us from this email. We store your email and code only to redeem the discount.</p></div>
         <div id="vShow" class="hide"><div class="code" id="code">GOAT10</div><p id="rtext"></p>
-        <div class="row"><button class="glass" id="copy">Copy code</button><a class="glass hot" id="shop" href="https://gt.agency" target="_blank" rel="noopener">Send the code to GT.Agency</a></div></div></div>
+        <div class="row"><button class="glass" id="copy">Copy code</button><a class="glass hot" id="shop" href="https://gt.agency" rel="noopener">Send the code to GT.Agency</a></div></div></div>
       <p id="rewardOff" class="hide">Earn at least one star to unlock your 10% discount code.</p>
     </div>
 
@@ -287,7 +287,7 @@ let R=Math.random, seed=0, mode='free', realT=0, stats={};
 const today=(()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()})();
 const todayLabel=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 // ---- settings you can fill in later (no account = feature stays off) ----
-const CFG={goatcounter:'', supabaseUrl:'https://jtuzyzedvopzvcreuwit.supabase.co', supabaseKey:'sb_publishable_AnIGQtWA1hicb6vNeMOGuQ_XrzuVtmX', email:''};
+const CFG={goatcounter:'', supabaseUrl:'https://jtuzyzedvopzvcreuwit.supabase.co', supabaseKey:'sb_publishable_AnIGQtWA1hicb6vNeMOGuQ_XrzuVtmX', email:'info@gt.agency'};
 const VID=(()=>{try{let v=localStorage.getItem('goat_vid'); if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)); localStorage.setItem('goat_vid',v)} return v}catch(e){return 'anon'}})();
 const SRC=(()=>{try{const q=new URLSearchParams(location.search); let s=q.get('utm_source')||q.get('src')||q.get('ref')||''; if(!s&&q.get('c'))s='challenge'; if(!s&&document.referrer){const h=new URL(document.referrer).hostname; if(h!==location.hostname)s=h} return s.slice(0,100)||null}catch(e){return null}})();
 const DEV=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop';
