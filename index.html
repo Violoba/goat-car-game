@@ -61,8 +61,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .box p{font-size:15px!important;margin:6px 0!important}
 .box .row{margin-top:12px!important}
 #subf{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-#subf input,#pname,#pname2{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font:600 16px Quicksand,sans-serif;min-width:0;flex:1 1 200px;max-width:280px;-webkit-user-select:text;user-select:text}
-#subf input::placeholder,#pname::placeholder,#pname2::placeholder{color:rgba(255,255,255,.65)}
+#subf input,#vemail,#pname,#pname2{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font:600 16px Quicksand,sans-serif;min-width:0;flex:1 1 200px;max-width:280px;-webkit-user-select:text;user-select:text}
+#subf input::placeholder,#vemail::placeholder,#pname::placeholder,#pname2::placeholder{color:rgba(255,255,255,.65)}
 details.brands{margin-top:14px;text-align:left}
 details.brands summary{cursor:pointer;font-weight:800;text-align:center;list-style:none}
 details.brands summary::-webkit-details-marker{display:none}
@@ -146,10 +146,13 @@ details.brands ul{margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1
 
     <div class="box">
       <div class="lbl">Your reward</div>
-      <div id="rewardOn"><div class="code" id="code">GOAT10</div><p id="rtext"></p>
-        <div class="row"><button class="glass" id="copy">Copy code</button><a class="glass hot" id="shop" href="https://gt.agency" target="_blank" rel="noopener">Send the code to GT.Agency</a></div></div>
-      <p id="rewardOff" class="hide">Earn at least one star to unlock a discount. More stars, bigger discount.</p>
-      <p class="small">Sample reward: in a brand's version this is its real code and shop link.</p>
+      <div id="rewardOn">
+        <div id="vForm"><p>You earned <b>10% off</b> any GT.Agency project. Enter your email to get your personal code.</p>
+          <form id="vf" class="row"><input type="email" id="vemail" placeholder="your@email.com" required autocomplete="email"><button class="glass hot" type="submit" id="vbtn">Get my code</button></form>
+          <p class="small">One code per email, valid 3 days. The code works only when you contact us from this email. We store your email and code only to redeem the discount.</p></div>
+        <div id="vShow" class="hide"><div class="code" id="code">GOAT10</div><p id="rtext"></p>
+        <div class="row"><button class="glass" id="copy">Copy code</button><a class="glass hot" id="shop" href="https://gt.agency" target="_blank" rel="noopener">Send the code to GT.Agency</a></div></div></div>
+      <p id="rewardOff" class="hide">Earn at least one star to unlock your 10% discount code.</p>
     </div>
 
     <div class="box">
@@ -284,8 +287,13 @@ let R=Math.random, seed=0, mode='free', realT=0, stats={};
 const today=(()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()})();
 const todayLabel=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 // ---- settings you can fill in later (no account = feature stays off) ----
-const CFG={goatcounter:'', supabaseUrl:'', supabaseKey:'', email:''};
-function track(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'game/'+path,title:title||path,event:true})}catch(e){}}
+const CFG={goatcounter:'', supabaseUrl:'https://jtuzyzedvopzvcreuwit.supabase.co', supabaseKey:'sb_publishable_AnIGQtWA1hicb6vNeMOGuQ_XrzuVtmX', email:''};
+const VID=(()=>{try{let v=localStorage.getItem('goat_vid'); if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)); localStorage.setItem('goat_vid',v)} return v}catch(e){return 'anon'}})();
+const SRC=(()=>{try{const q=new URLSearchParams(location.search); let s=q.get('utm_source')||q.get('src')||q.get('ref')||''; if(!s&&q.get('c'))s='challenge'; if(!s&&document.referrer){const h=new URL(document.referrer).hostname; if(h!==location.hostname)s=h} return s.slice(0,100)||null}catch(e){return null}})();
+const DEV=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop';
+function logEvent(ev){try{fetch(CFG.supabaseUrl+'/rest/v1/events',{method:'POST',keepalive:true,headers:{apikey:CFG.supabaseKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({visitor:VID,event:String(ev).slice(0,80),source:SRC,device:DEV})})}catch(e){}}
+logEvent('open');
+function track(path,title){logEvent(path);try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'game/'+path,title:title||path,event:true})}catch(e){}}
 if(CFG.goatcounter){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter='https://'+CFG.goatcounter+'.goatcounter.com/count';document.head.appendChild(sc)}
 const BADGES=[['home','🏠','Home before midnight'],['perfect','💎','Home without losing a life'],['stomp','🥾','5 snowmen stomped in one run'],['smash','🚀','5 turbo smashes in one run'],['gold','🥇','3 golden gifts in one run'],['combo','🔥','30 gifts in a row'],['fast','⚡','Home in under 70 s'],['daily','📅','Finish a daily run']];
 let endTimer=0; let hintDone=false;
@@ -295,7 +303,7 @@ const BRAND={site:'https://gt.agency',prefix:'GOAT',tiers:[0,5,10,15]};
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let challenge=null; try{const c=new URLSearchParams(location.search).get('c'); if(c){const o=JSON.parse(decodeURIComponent(escape(atob(c.replace(/-/g,'+').replace(/_/g,'/'))))); if(o&&o.s>=0&&o.t>0) challenge={n:String(o.n||'A friend').slice(0,16),s:Math.round(o.s),t:Math.round(o.t),w:!!o.w,sd:o.sd|0}}}catch(e){}
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const validUntil=new Date(Date.now()+7*864e5); const validTag=String(validUntil.getDate()).padStart(2,'0')+String(validUntil.getMonth()+1).padStart(2,'0'); const validLabel=validUntil.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+const validUntil=new Date(Date.now()+7*864e5); const validTag=String(validUntil.getDate()).padStart(2,'0')+String(validUntil.getMonth()+1).padStart(2,'0'); let validLabel=validUntil.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 function makeCode(off){let r='';for(let i=0;i<4;i++)r+=ABC[Math.random()*32|0]; const body=`GOAT${off}-${validTag}-${r}`; let h=7; for(const c of body)h=(h*31+c.charCodeAt(0))%32; return body+"-"+ABC[h]}
 function fmt(n){return n.toLocaleString('en-US')}
 function showIntro(){
@@ -446,9 +454,7 @@ function showEnd(){
   submitScore({score,secs,won,gifts});
   track(`finish/${mode}/${won?'home':endReason}`); track(`score/${Math.floor(score/5000)*5}k`); if(won) track(`time/${Math.floor(secs/10)*10}s`);
   const off=BRAND.tiers[st]; $('rewardOn').classList.toggle('hide',!off); $('rewardOff').classList.toggle('hide',!!off);
-  if(off){let mine=LS.get('goat_mycode'); if(mine&&Date.now()-mine.at>7*864e5) mine=null;
-    if(!mine||off>mine.off){mine={code:makeCode(off),off,at:Date.now(),label:validLabel}; LS.set('goat_mycode',mine)}
-    const code=mine.code; $('code').textContent=code; lastCode=code; $('rtext').textContent=`${mine.off}% off · one code per player · valid until ${mine.label}${mine.off<15?` · get ${mine.off===5?2:3}★ to raise it to ${mine.off===5?10:15}%`:''}`}
+  if(off){const mine=LS.get('goat_voucher'); if(mine&&mine.code)showVoucher(mine); else{$('vForm').classList.remove('hide'); $('vShow').classList.add('hide')}}
   $('end').classList.remove('hide');
   lastResult={secs,gifts,score,won,st,seed};
 }
@@ -493,6 +499,12 @@ $('share').onclick=async()=>{ track('share');
   toast(await copyText(text+' '+url)?'Link copied!':'Copy failed',1200);
 };
 $('shop').onclick=e=>{track('coupon-send'); if(CFG.email&&lastCode){e.preventDefault(); const sub=encodeURIComponent('Goat Car reward '+lastCode); const body=encodeURIComponent(`Hello GT.Agency,\n\nI won this code in Goat Car: ${lastCode} (valid until ${validLabel})\nScore: ${lastResult?lastResult.score:''}\n\nMy project:\n`); location.href=`mailto:${CFG.email}?subject=${sub}&body=${body}`}};
+function showVoucher(v){const d=new Date(v.expires_at); validLabel=d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}); $('code').textContent=v.code; lastCode=v.code; $('rtext').textContent=`10% off · for ${v.email} · valid until ${validLabel}${d<new Date()?' (expired)':''}`; $('vForm').classList.add('hide'); $('vShow').classList.remove('hide')}
+$('vf').onsubmit=async e=>{e.preventDefault(); const em=$('vemail').value.trim().toLowerCase(); if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(em)){toast('Check your email',1200);return}
+  $('vbtn').disabled=true; $('vbtn').textContent='…';
+  try{const r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/claim_voucher',{method:'POST',headers:{apikey:CFG.supabaseKey,'Content-Type':'application/json'},body:JSON.stringify({p_email:em,p_score:lastResult?lastResult.score:null})});
+    if(!r.ok)throw 0; const v=await r.json(); v.email=em; LS.set('goat_voucher',v); showVoucher(v); logEvent(v.is_new?'voucher':'voucher-repeat'); if(!v.is_new)toast('This email already has a code',1600)}
+  catch(err){toast('Could not get the code, try again',1600)} $('vbtn').disabled=false; $('vbtn').textContent='Get my code'};
 $('copy').onclick=async()=>{track('coupon-copy'); toast(await copyText($('code').textContent)?'Code copied!':'Copy failed',1000)};
 $('subf').onsubmit=e=>{e.preventDefault(); track('subscribe'); const v=$('email').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return; LS.set('goat_sub',1); $('subf').classList.add('hide'); $('subOk').classList.remove('hide'); window.dispatchEvent(new CustomEvent('goat-subscribe',{detail:{email:v}}))};
 
